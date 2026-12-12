@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>富嶽妖魔斬 — 富嶽三十六景×浮世絵シューティング</title>
+  <style>
+    :root {
+      --bero-ai: #142b47;
+      --bero-dark: #0a1829;
+      --washi: #f4ebd4;
+      --washi-dim: #d8caa8;
+      --shu: #c23023;
+      --gold: #e6b842;
+      --ink: #121014;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bero-dark);
+      color: var(--washi);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Times New Roman", serif;
+      touch-action: none;
+    }
+
+    #game-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #183252 0%, #091321 100%);
+    }
+
+    #stage-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+      background: var(--washi);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    canvas#game {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Top Ukiyo-e HUD Bar */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: clamp(36px, 8.2%, 52px);
+      background: linear-gradient(180deg, rgba(14, 31, 54, 0.92) 0%, rgba(14, 31, 54, 0.78) 100%);
+      border-bottom: 2px solid rgba(244, 235, 212, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.5vw, 16px);
+    }
+
+    .seal-badge {
+      background: var(--shu);
+      color: var(--washi);
+      border: 1.5px solid var(--washi);
+      padding: 2px 8px;
+      font-size: clamp(10px, 1.6vw, 15px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+    }
+
+    .hud-stat {
+      font-size: clamp(11px, 1.65vw, 16px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--washi);
+      text-shadow: 1px 1px 2px #050a12;
+      white-space: nowrap;
+    }
+
+    .hud-stat span.gold {
+      color: var(--gold);
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      background: rgba(20, 43, 71, 0.92);
+      color: var(--washi);
+      border: 1.5px solid var(--washi-dim);
+      border-radius: 4px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: clamp(11px, 1.6vw, 14px);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn.muted {
+      background: rgba(90, 28, 28, 0.9);
+      color: #f0b0a8;
+    }
+
+    /* Touch Controls Overlay (Right Attack/Bomb Buttons, Left Drag Hint) */
+    #touch-controls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    #left-drag-zone {
+      position: absolute;
+      left: 0;
+      top: 52px;
+      width: 62%;
+      bottom: 0;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .drag-hint {
+      position: absolute;
+      left: 16px;
+      bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(14, 31, 54, 0.45);
+      border: 1px solid rgba(244, 235, 212, 0.35);
+      font-size: clamp(9px, 1.3vw, 12px);
+      color: rgba(244, 235, 212, 0.78);
+      pointer-events: none;
+    }
+
+    .right-buttons {
+      position: absolute;
+      right: clamp(14px, 2.4vw, 28px);
+      bottom: clamp(14px, 3vh, 24px);
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(10px, 1.8vw, 18px);
+      pointer-events: none;
+      z-index: 16;
+    }
+
+    .action-btn {
+      pointer-events: auto;
+      touch-action: none;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--washi);
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+    }
+
+    .action-btn:active, .action-btn.pressed {
+      transform: scale(0.92);
+    }
+
+    #btn-bomb {
+      width: clamp(58px, 9.5vw, 86px);
+      height: clamp(58px, 9.5vw, 86px);
+      background: radial-gradient(circle at 35% 30%, #d94632 0%, #9c1f16 100%);
+      border: 3px solid var(--washi);
+    }
+
+    #btn-charge {
+      width: clamp(72px, 11.5vw, 106px);
+      height: clamp(72px, 11.5vw, 106px);
+      background: radial-gradient(circle at 35% 30%, #245385 0%, #102744 100%);
+      border: 3.5px solid var(--gold);
+    }
+
+    #btn-charge.ready {
+      box-shadow: 0 0 24px rgba(230, 184, 66, 0.9), 0 6px 18px rgba(0,0,0,0.5);
+      border-color: #fff6c2;
+    }
+
+    .btn-main-text {
+      font-size: clamp(15px, 2.4vw, 24px);
+      line-height: 1.1;
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    .btn-sub-text {
+      font-size: clamp(9px, 1.25vw, 12px);
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    /* Fullscreen Overlays (Title, GameOver, Victory, Rotate Prompt) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 22, 39, 0.78);
+      backdrop-filter: blur(2px);
+      z-index: 20;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .title-card {
+      max-width: 720px;
+      width: 92%;
+      padding: clamp(16px, 3.2vh, 30px) clamp(18px, 3.5vw, 36px);
+      background: linear-gradient(180deg, rgba(244, 235, 212, 0.96) 0%, rgba(232, 218, 186, 0.96) 100%);
+      color: var(--bero-dark);
+      border: 4px solid var(--bero-ai);
+      box-shadow:
+        inset 0 0 0 3px var(--washi),
+        inset 0 0 0 5px var(--shu),
+        0 18px 48px rgba(0, 0, 0, 0.75);
+      border-radius: 6px;
+    }
+
+    .title-sub {
+      display: inline-block;
+      background: var(--shu);
+      color: var(--washi);
+      padding: 3px 14px;
+      font-size: clamp(11px, 1.5vw, 14px);
+      letter-spacing: 0.18em;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .title-main {
+      font-size: clamp(28px, 5.2vw, 54px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--bero-ai);
+      text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.8);
+      margin-bottom: 6px;
+    }
+
+    .title-desc {
+      font-size: clamp(11px, 1.55vw, 15px);
+      line-height: 1.65;
+      color: #243347;
+      margin-bottom: 14px;
+    }
+
+    .controls-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      font-size: clamp(10px, 1.35vw, 13px);
+      color: #1c2e45;
+      background: rgba(20, 43, 71, 0.08);
+      border: 1px solid rgba(20, 43, 71, 0.25);
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+
+    .start-btn {
+      display: inline-block;
+      background: linear-gradient(180deg, #1b3f6b 0%, #0e2542 100%);
+      color: var(--washi);
+      border: 2.5px solid var(--gold);
+      padding: clamp(9px, 1.8vh, 14px) clamp(26px, 5vw, 48px);
+      font-family: inherit;
+      font-size: clamp(16px, 2.5vw, 24px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(10, 24, 41, 0.45);
+    }
+
+    .start-btn:hover {
+      background: linear-gradient(180deg, #25548d 0%, #143359 100%);
+    }
+
+    .start-btn:active {
+      transform: translateY(2px);
+    }
+
+    .score-line {
+      font-size: clamp(15px, 2.3vw, 22px);
+      font-weight: 800;
+      color: var(--shu);
+      margin: 10px 0 16px;
+    }
+
+    /* Portrait Orientation Prompt (Mobile First!) */
+    #rotate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: linear-gradient(180deg, #0d1f36 0%, #163354 100%);
+      color: var(--washi);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .phone-icon {
+      width: 68px;
+      height: 112px;
+      border: 4px solid var(--gold);
+      border-radius: 12px;
+      position: relative;
+      animation: tiltPhone 2s ease-in-out infinite;
+    }
+
+    .phone-icon::after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--washi);
+    }
+
+    @keyframes tiltPhone {
+      0%, 20% { transform: rotate(0deg); }
+      55%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .rotate-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+
+    .rotate-msg {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--washi);
+      max-width: 300px;
+    }
+
+    @media (orientation: portrait) and (max-width: 900px) {
+      #rotate-overlay {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Landscape enforcement prompt for portrait smartphones -->
+  <div id="rotate-overlay">
+    <div class="phone-icon"></div>
+    <div class="rotate-title">端末を横向きにしてください</div>
+    <div class="rotate-msg">
+      『富嶽妖魔斬』は横画面（ランドスケープ）専用です。<br />
+      スマートフォンを横に傾けると、そのまま遊べます。
+    </div>
+  </div>
+
+  <div id="game-wrap">
+    <div id="stage-container">
+      <canvas id="game" width="1280" height="720"></canvas>
+
+      <!-- Ukiyo-e Top HUD -->
+      <div id="hud">
+        <div class="hud-left">
+          <div id="hud-stage" class="seal-badge">第一景 神奈川沖浪裏</div>
+          <div class="hud-stat">得点 <span id="hud-score" class="gold">0000000</span></div>
+          <div class="hud-stat">最高 <span id="hud-hi">0000000</span></div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-stat">残機 <span id="hud-lives" class="gold">笠笠笠</span></div>
+          <div class="hud-stat">武具 <span id="hud-weapon" class="gold">一刀</span></div>
+          <button id="btn-mute" class="hud-btn" title="音切替 (M)">音: 入</button>
+          <button id="btn-pause" class="hud-btn" title="一時停止 (P)">休</button>
+        </div>
+      </div>
+
+      <!-- Smartphone Multi-touch Layer -->
+      <div id="touch-controls">
+        <div id="left-drag-zone">
+          <div class="drag-hint">左エリアをドラッグで移動（指に隠れず追従）</div>
+        </div>
+        <div class="right-buttons">
+          <button id="btn-bomb" class="action-btn" aria-label="奥義ボム">
+            <span class="btn-main-text">奥義</span>
+            <span id="btn-bomb-count" class="btn-sub-text">残 3</span>
+          </button>
+          <button id="btn-charge" class="action-btn" aria-label="居合い溜め撃ち">
+            <span class="btn-main-text">居合い</span>
+            <span id="btn-charge-text" class="btn-sub-text">長押し溜め</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="overlay-title" class="overlay">
+        <div class="title-card">
+          <div class="title-sub">富嶽三十六景 × 歌川国芳 妖怪絵巻</div>
+          <h1 class="title-main">富嶽妖魔斬</h1>
+          <p class="title-desc">
+            編笠の旅人となり、葛飾北斎の浮世絵世界を駆けて国芳の百鬼夜行を斬り伏せよ！<br />
+            巻物で <strong>一刀 → 二刀流 → 薙刀の回転斬り</strong> へと進化！
+          </p>
+          <div class="controls-summary">
+            <span><strong>スマホ：</strong>左側ドラッグ移動 ／ 右ボタン「居合い(長押し)」「奥義(ボム)」</span>
+            <span><strong>PC：</strong>WASD・矢印キー移動 ／ Space・Z長押し(居合い) ／ X・Shift(奥義)</span>
+          </div>
+          <button id="btn-start" class="start-btn">出陣する</button>
+        </div>
+      </div>
+
+      <!-- Game Over / Ending Overlay -->
+      <div id="overlay-end" class="overlay hidden">
+        <div class="title-card">
+          <div id="end-badge" class="title-sub">無念</div>
+          <h2 id="end-title" class="title-main">力尽きた…</h2>
+          <p id="end-desc" class="title-desc">妖魔の群れはなお富士を覆っている。再び刀を振るえ！</p>
+          <div id="end-score" class="score-line">得点：0000000 ／ 最高記録：0000000</div>
+          <button id="btn-restart" class="start-btn">もう一度挑む</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================
+      // 1. CONSTANTS & ASSET MANIFEST
+      // =====================================================
+      const W = 1280;
+      const H = 720;
+      const HUD_H = 54;
+      const HI_KEY = 'fugaku_shmup_highscore_v1';
+
+      const ASSET_PATHS = {
+        bg1_far: 'assets/bg1_far.png',
+        bg1_mid: 'assets/bg1_mid.png',
+        bg1_near: 'assets/bg1_near.png',
+        bg2_far: 'assets/bg2_far.png',
+        bg2_mid: 'assets/bg2_mid.png',
+        bg2_near: 'assets/bg2_near.png',
+        bg3_far: 'assets/bg3_far.png',
+        bg3_mid: 'assets/bg3_mid.png',
+        bg3_near: 'assets/bg3_near.png',
+        player_lv1: 'assets/player_lv1_katana.png',
+        player_lv2: 'assets/player_lv2_dual.png',
+        player_lv3: 'assets/player_lv3_naginata.png',
+        enemy_chouchin: 'assets/enemy_chouchin.png',
+        enemy_kappa: 'assets/enemy_kappa.png',
+        enemy_nekomata: 'assets/enemy_nekomata.png',
+        enemy_tanuki: 'assets/enemy_tanuki.png',
+        enemy_tengu: 'assets/enemy_tengu.png',
+        enemy_rokurokubi: 'assets/enemy_rokurokubi.png',
+        enemy_tsuchigumo: 'assets/enemy_tsuchigumo.png',
+        boss1_ootako: 'assets/boss1_ootako.png',
+        boss2_hinotori: 'assets/boss2_hinotori.png',
+        boss3_gashadokuro: 'assets/boss3_gashadokuro.png',
+        item_power: 'assets/item_power.png',
+        item_bomb: 'assets/item_bomb.png',
+        item_1up: 'assets/item_1up.png'
+      };
+
+      const IMG = {};
+      let assetsReady = false;
+      function loadAssets() {
+        const keys = Object.keys(ASSET_PATHS);
+        let done = 0;
+        keys.forEach((k) => {
+          const im = new Image();
+          im.onload = im.onerror = () => {
+            done++;
+            if (done === keys.length) assetsReady = true;
+          };
+          im.src = ASSET_PATHS[k];
+          IMG[k] = im;
+        });
+      }
+
+      // =====================================================
+      // 2. WEB AUDIO JAPANESE SOUND ENGINE (Taiko & Shamisen)
+      // =====================================================
+      class WaAudio {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.bgmGain = null;
+          this.seGain = null;
+          this.muted = false;
+          this.noiseBuf = null;
+          this.bgmTimer = null;
+          this.bgmMode = null;
+          this.step = 0;
+          this.nextTime = 0;
+        }
+
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            return;
+          }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.muted ? 0 : 0.55;
+          this.master.connect(this.ctx.destination);
+
+          this.bgmGain = this.ctx.createGain();
+          this.bgmGain.gain.value = 0.36;
+          this.bgmGain.connect(this.master);
+
+          this.seGain = this.ctx.createGain();
+          this.seGain.gain.value = 0.72;
+          this.seGain.connect(this.master);
+
+          const sr = this.ctx.sampleRate;
+          this.noiseBuf = this.ctx.createBuffer(1, sr * 0.5, sr);
+          const d = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(this.muted ? 0 : 0.55, this.ctx.currentTime, 0.02);
+          }
+          return this.muted;
+        }
+
+        shamisen(freq, dur, t, vol = 0.25, dest = null) {
+          if (!this.ctx) return;
+          const time = t || this.ctx.currentTime;
+          const out = dest || this.bgmGain;
+          const osc = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const env = this.ctx.createGain();
+
+          osc.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc.frequency.setValueAtTime(freq * 1.018, time);
+          osc.frequency.exponentialRampToValueAtTime(freq, time + 0.025);
+          osc2.frequency.setValueAtTime(freq * 2, time);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(freq * 2.6, time);
+          filter.Q.value = 1.4;
+
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(vol, time + 0.004);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+          osc.connect(filter);
+          osc2.connect(filter);
+          filter.connect(env);
+          env.connect(out);
+          osc.start(time);
+          osc2.start(time);
+          osc.stop(time + dur + 0.02);
+          osc2.stop(time + dur + 0.02);
+        }
+
+        taiko(pitchHi, pitchLo, dur, t, vol = 0.5, dest = null) {
+          if (!this.ctx) return;
+          const time = t || this.ctx.currentTime;
+          const out = dest || this.seGain;
+          const osc = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(pitchHi, time);
+          osc.frequency.exponentialRampToValueAtTime(pitchLo, time + dur * 0.6);
+          env.gain.setValueAtTime(0.0001, time);
+          env.gain.linearRampToValueAtTime(vol, time + 0.004);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(env);
+          env.connect(out);
+          osc.start(time);
+          osc.stop(time + dur + 0.02);
+        }
+
+        noise(dur, freqStart, freqEnd, vol, t, filterType = 'bandpass') {
+          if (!this.ctx || !this.noiseBuf) return;
+          const time = t || this.ctx.currentTime;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const f = this.ctx.createBiquadFilter();
+          f.type = filterType;
+          f.frequency.setValueAtTime(freqStart, time);
+          f.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), time + dur);
+          const env = this.ctx.createGain();
+          env.gain.setValueAtTime(vol, time);
+          env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          src.connect(f);
+          f.connect(env);
+          env.connect(this.seGain);
+          src.start(time);
+          src.stop(time + dur + 0.02);
+        }
+
+        se(type) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          switch (type) {
+            case 'slash':
+              this.noise(0.075, 3600, 900, 0.16, t);
+              this.shamisen(587, 0.06, t, 0.07, this.seGain);
+              break;
+            case 'iaido':
+              this.taiko(175, 48, 0.36, t, 0.65);
+              this.noise(0.32, 4800, 420, 0.42, t);
+              this.shamisen(880, 0.22, t, 0.22, this.seGain);
+              this.shamisen(1174, 0.25, t + 0.04, 0.2, this.seGain);
+              break;
+            case 'chargeReady':
+              this.shamisen(1174, 0.14, t, 0.22, this.seGain);
+              this.shamisen(1760, 0.22, t + 0.06, 0.2, this.seGain);
+              break;
+            case 'hit':
+              this.taiko(210, 82, 0.07, t, 0.24);
+              break;
+            case 'kill':
+              this.taiko(155, 52, 0.18, t, 0.42);
+              this.noise(0.14, 1600, 220, 0.28, t, 'lowpass');
+              break;
+            case 'bomb':
+              this.taiko(140, 34, 0.65, t, 0.8);
+              this.taiko(185, 50, 0.45, t + 0.12, 0.65);
+              this.noise(0.55, 2200, 140, 0.52, t, 'lowpass');
+              break;
+            case 'item':
+              [587, 784, 1174].forEach((hz, i) => this.shamisen(hz, 0.14, t + i * 0.055, 0.26, this.seGain));
+              break;
+            case 'hurt':
+              this.taiko(130, 38, 0.34, t, 0.65);
+              this.noise(0.22, 950, 140, 0.45, t, 'lowpass');
+              break;
+            case 'bossWarn':
+              this.taiko(120, 40, 0.45, t, 0.72);
+              this.taiko(120, 40, 0.45, t + 0.28, 0.72);
+              this.shamisen(293.7, 0.55, t + 0.1, 0.3, this.seGain);
+              break;
+            case 'stageClear':
+              [587, 784, 880, 1174].forEach((hz, i) => {
+                this.shamisen(hz, 0.32, t + i * 0.12, 0.32, this.seGain);
+                this.taiko(150, 55, 0.2, t + i * 0.12, 0.35);
+              });
+              break;
+          }
+        }
+
+        playBGM(mode) {
+          if (this.bgmMode === mode && this.bgmTimer) return;
+          this.stopBGM();
+          if (!mode) return;
+          this.init();
+          if (!this.ctx) return;
+          this.bgmMode = mode;
+          this.step = 0;
+          this.nextTime = this.ctx.currentTime + 0.06;
+
+          // Miyako-bushi (Japanese Pentatonic: D, Eb, G, A, Bb)
+          const N = {
+            D3: 146.8, A3: 220, C4: 261.6, D4: 293.7, Eb4: 311.1, G4: 392.0, A4: 440.0, Bb4: 466.2,
+            C5: 523.3, D5: 587.3, Eb5: 622.3, G5: 784.0, A5: 880.0
+          };
+          const stageLead = [
+            'D4', 0, 'Eb4', 'G4', 'A4', 0, 'G4', 'Eb4',
+            'D4', 0, 'C4', 'A3', 'D4', 0, 0, 0,
+            'D4', 'G4', 'A4', 0, 'Bb4', 0, 'A4', 'G4',
+            'Eb4', 'D4', 'C4', 'A3', 'D4', 0, 'A4', 0
+          ];
+          const bossLead = [
+            'D5', 'Eb5', 'D5', 'C5', 'D5', 0, 'A4', 0,
+            'Bb4', 'A4', 'G4', 'Eb4', 'D4', 0, 'A4', 0,
+            'D5', 'Eb5', 'G5', 'A5', 'G5', 'Eb5', 'D5', 'C5',
+            'Bb4', 'A4', 'G4', 'Eb4', 'D4', 'A4', 'D5', 0
+          ];
+          const bpm = mode === 'boss' ? 148 : 126;
+          const stepSec = (60 / bpm) / 4;
+
+          this.bgmTimer = setInterval(() => {
+            if (!this.ctx || this.bgmMode !== mode) return;
+            while (this.nextTime < this.ctx.currentTime + 0.14) {
+              const i = this.step;
+              const t = this.nextTime;
+              const lead = mode === 'boss' ? bossLead : stageLead;
+              const note = lead[i % lead.length];
+              if (note && N[note]) {
+                this.shamisen(N[note], stepSec * 1.9, t, 0.22, this.bgmGain);
+              }
+              const m = i % 16;
+              if (m === 0 || m === 6 || m === 8 || (mode === 'boss' && m === 14)) {
+                this.taiko(138, 46, 0.2, t, 0.34, this.bgmGain);
+              }
+              if (m === 4 || m === 12) {
+                this.taiko(210, 96, 0.11, t, 0.24, this.bgmGain);
+              }
+              this.step++;
+              this.nextTime += stepSec;
+            }
+          }, 30);
+        }
+
+        stopBGM() {
+          if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+          this.bgmMode = null;
+        }
+      }
+
+      const audio = new WaAudio();
+
+      // =====================================================
+      // 3. STAGE & ENEMY CONFIGURATIONS
+      // =====================================================
+      const STAGES = [
+        {
+          id: 1,
+          badge: '第一景 神奈川沖浪裏',
+          title: '第一景：神奈川沖浪裏',
+          subtitle: '荒れ狂うベロ藍の大波を越え、海の大妖を討て',
+          bg: ['bg1_far', 'bg1_mid', 'bg1_near'],
+          weather: 'spray',
+          duration: 34,
+          boss: {
+            key: 'boss1_ootako',
+            name: '大妖・大蛸',
+            hp: 520,
+            score: 12000,
+            w: 390,
+            h: 390
+          },
+          waves: [
+            { t: 1.5, type: 'chouchin', count: 4, y: 210, spacing: 0.55 },
+            { t: 5.0, type: 'kappa', count: 4, y: 390, spacing: 0.6 },
+            { t: 8.8, type: 'rokurokubi', count: 2, y: 590, spacing: 2.2 },
+            { t: 11.2, type: 'tanuki', count: 3, y: 240, spacing: 0.9, drop: 'power' },
+            { t: 15.5, type: 'chouchin', count: 5, y: 450, spacing: 0.45 },
+            { t: 19.2, type: 'kappa', count: 4, y: 250, spacing: 0.55, drop: 'bomb' },
+            { t: 23.0, type: 'rokurokubi', count: 2, y: 590, spacing: 2.4 },
+            { t: 25.5, type: 'tanuki', count: 4, y: 310, spacing: 0.75, drop: 'power' },
+            { t: 29.8, type: 'kappa', count: 4, y: 420, spacing: 0.5 }
+          ]
+        },
+        {
+          id: 2,
+          badge: '第二景 凱風快晴',
+          title: '第二景：凱風快晴（赤富士）',
+          subtitle: '朝焼けに燃える赤富士の麓、天狗と土蜘蛛の群れ',
+          bg: ['bg2_far', 'bg2_mid', 'bg2_near'],
+          weather: 'petals',
+          duration: 36,
+          boss: {
+            key: 'boss2_hinotori',
+            name: '大妖・紅蓮の火の鳥',
+            hp: 680,
+            score: 18000,
+            w: 420,
+            h: 400
+          },
+          waves: [
+            { t: 1.4, type: 'nekomata', count: 4, y: 250, spacing: 0.5 },
+            { t: 5.0, type: 'tengu', count: 3, y: 220, spacing: 0.95 },
+            { t: 9.0, type: 'tsuchigumo', count: 2, y: 600, spacing: 2.4, drop: 'power' },
+            { t: 12.6, type: 'chouchin', count: 5, y: 380, spacing: 0.45 },
+            { t: 16.5, type: 'nekomata', count: 5, y: 300, spacing: 0.48, drop: '1up' },
+            { t: 20.6, type: 'tengu', count: 4, y: 410, spacing: 0.85 },
+            { t: 25.0, type: 'tsuchigumo', count: 2, y: 600, spacing: 2.4, drop: 'bomb' },
+            { t: 28.8, type: 'nekomata', count: 4, y: 220, spacing: 0.45 },
+            { t: 31.8, type: 'tengu', count: 3, y: 320, spacing: 0.8, drop: 'power' }
+          ]
+        },
+        {
+          id: 3,
+          badge: '第三景 山下白雨',
+          title: '第三景：山下白雨（黒富士）',
+          subtitle: '稲妻裂く黒富士の暗雲、相馬の巨大骸骨が覚醒する',
+          bg: ['bg3_far', 'bg3_mid', 'bg3_near'],
+          weather: 'rain',
+          duration: 38,
+          boss: {
+            key: 'boss3_gashadokuro',
+            name: '最終大妖・がしゃどくろ',
+            hp: 900,
+            score: 30000,
+            w: 430,
+            h: 440
+          },
+          waves: [
+            { t: 1.4, type: 'nekomata', count: 4, y: 240, spacing: 0.45 },
+            { t: 4.8, type: 'tengu', count: 3, y: 300, spacing: 0.8 },
+            { t: 8.4, type: 'rokurokubi', count: 2, y: 595, spacing: 2.0 },
+            { t: 10.6, type: 'tsuchigumo', count: 2, y: 605, spacing: 2.2, drop: 'power' },
+            { t: 15.0, type: 'kappa', count: 5, y: 360, spacing: 0.45 },
+            { t: 18.8, type: 'tanuki', count: 4, y: 240, spacing: 0.7, drop: 'bomb' },
+            { t: 23.0, type: 'tengu', count: 4, y: 380, spacing: 0.75 },
+            { t: 27.4, type: 'tsuchigumo', count: 2, y: 605, spacing: 2.2, drop: '1up' },
+            { t: 31.4, type: 'nekomata', count: 5, y: 280, spacing: 0.42 },
+            { t: 34.4, type: 'tengu', count: 3, y: 220, spacing: 0.75, drop: 'power' }
+          ]
+        }
+      ];
+
+      const ENEMY_DEFS = {
+        chouchin:   { img: 'enemy_chouchin',   hp: 20, w: 84,  h: 90,  spd: 230, score: 300, ai: 'straight' },
+        kappa:      { img: 'enemy_kappa',      hp: 26, w: 92,  h: 88,  spd: 215, score: 450, ai: 'wave', amp: 95, freq: 3.4 },
+        nekomata:   { img: 'enemy_nekomata',   hp: 30, w: 96,  h: 86,  spd: 275, score: 550, ai: 'wave', amp: 120, freq: 4.4 },
+        tanuki:     { img: 'enemy_tanuki',     hp: 40, w: 94,  h: 94,  spd: 175, score: 650, ai: 'shooter', fireCd: 1.55 },
+        tengu:      { img: 'enemy_tengu',      hp: 48, w: 106, h: 96,  spd: 195, score: 850, ai: 'spread', fireCd: 1.75 },
+        rokurokubi: { img: 'enemy_rokurokubi', hp: 52, w: 94,  h: 112, spd: 112, score: 750, ai: 'turret', fireCd: 1.65 },
+        tsuchigumo: { img: 'enemy_tsuchigumo', hp: 66, w: 118, h: 94,  spd: 108, score: 900, ai: 'turretSpread', fireCd: 1.85 }
+      };
+
+      // =====================================================
+      // 4. GAME STATE & ENGINE
+      // =====================================================
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+
+      const ui = {
+        stage: document.getElementById('hud-stage'),
+        score: document.getElementById('hud-score'),
+        hi: document.getElementById('hud-hi'),
+        lives: document.getElementById('hud-lives'),
+        weapon: document.getElementById('hud-weapon'),
+        mute: document.getElementById('btn-mute'),
+        pause: document.getElementById('btn-pause'),
+        bombBtn: document.getElementById('btn-bomb'),
+        bombCount: document.getElementById('btn-bomb-count'),
+        chargeBtn: document.getElementById('btn-charge'),
+        chargeText: document.getElementById('btn-charge-text'),
+        dragZone: document.getElementById('left-drag-zone'),
+        titleOverlay: document.getElementById('overlay-title'),
+        endOverlay: document.getElementById('overlay-end'),
+        endBadge: document.getElementById('end-badge'),
+        endTitle: document.getElementById('end-title'),
+        endDesc: document.getElementById('end-desc'),
+        endScore: document.getElementById('end-score'),
+        startBtn: document.getElementById('btn-start'),
+        restartBtn: document.getElementById('btn-restart')
+      };
+
+      let highScore = Number(localStorage.getItem(HI_KEY) || 0);
+      ui.hi.textContent = String(highScore).padStart(7, '0');
+
+      const state = {
+        mode: 'title', // title, playing, paused, stageClear, gameover, victory
+        stageIdx: 0,
+        loopCount: 1,
+        stageTime: 0,
+        bannerTimer: 0,
+        bannerMain: '',
+        bannerSub: '',
+        bossWarnTimer: 0,
+        scrollX: 0,
+        score: 0,
+        shake: 0,
+        flash: 0,
+        flashColor: '#f4ebd4',
+        bombFx: 0,
+        lightning: 0,
+        time: 0,
+        player: null,
+        pBullets: [],
+        eBullets: [],
+        enemies: [],
+        boss: null,
+        items: [],
+        slashes: [],
+        particles: [],
+        floatTexts: [],
+        weather: [],
+        spawnQueue: []
+      };
+
+      function createPlayer() {
+        return {
+          x: 220,
+          y: 360,
+          w: 118,
+          h: 118,
+          r: 14, // crisp fair SHMUP hitbox
+          lives: 3,
+          bombs: 3,
+          weaponLv: 1, // 1: 一刀, 2: 二刀流, 3: 薙刀
+          fireTimer: 0,
+          meleeTimer: 0,
+          invuln: 2.0,
+          charge: 0,
+          charging: false,
+          chargeNotified: false,
+          naginataAngle: 0
+        };
+      }
+
+      function initWeather() {
+        state.weather = [];
+        for (let i = 0; i < 42; i++) {
+          state.weather.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: -140 - Math.random() * 180,
+            vy: 45 + Math.random() * 110,
+            size: 3 + Math.random() * 5,
+            rot: Math.random() * 6.28
+          });
+        }
+      }
+
+      // =====================================================
+      // 5. INPUT HANDLING (Smartphone Relative Drag + Buttons + PC Keys)
+      // =====================================================
+      const keys = {};
+      let dragTouchId = null;
+      let dragLastX = 0;
+      let dragLastY = 0;
+      let dragVisual = { active: false, x: 0, y: 0, ox: 0, oy: 0 };
+      let chargeHeldTouch = false;
+      let chargeHeldKey = false;
+
+      function clientToCanvas(cx, cy) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((cx - rect.left) / rect.width) * W,
+          y: ((cy - rect.top) / rect.height) * H
+        };
+      }
+
+      // Left Drag Zone: Touch & Mouse relative tracking (never obscures player!)
+      ui.dragZone.addEventListener('touchstart', (e) => {
+        if (state.mode !== 'playing') return;
+        e.preventDefault();
+        audio.init();
+        if (dragTouchId === null && e.changedTouches.length > 0) {
+          const t = e.changedTouches[0];
+          dragTouchId = t.identifier;
+          const pt = clientToCanvas(t.clientX, t.clientY);
+          dragLastX = pt.x;
+          dragLastY = pt.y;
+          dragVisual = { active: true, x: pt.x, y: pt.y, ox: pt.x, oy: pt.y };
+        }
+      }, { passive: false });
+
+      ui.dragZone.addEventListener('touchmove', (e) => {
+        if (state.mode !== 'playing' || dragTouchId === null) return;
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === dragTouchId) {
+            const pt = clientToCanvas(t.clientX, t.clientY);
+            const dx = (pt.x - dragLastX) * 1.25;
+            const dy = (pt.y - dragLastY) * 1.25;
+            dragLastX = pt.x;
+            dragLastY = pt.y;
+            dragVisual.x = pt.x;
+            dragVisual.y = pt.y;
+            if (state.player) {
+              state.player.x = clamp(state.player.x + dx, 68, W * 0.62);
+              state.player.y = clamp(state.player.y + dy, HUD_H + 46, H - 52);
+            }
+          }
+        }
+      }, { passive: false });
+
+      function endDragTouch(e) {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === dragTouchId) {
+            dragTouchId = null;
+            dragVisual.active = false;
+          }
+        }
+      }
+      ui.dragZone.addEventListener('touchend', endDragTouch);
+      ui.dragZone.addEventListener('touchcancel', endDragTouch);
+
+      // Mouse drag fallback on desktop for testing touch drag easily
+      let mouseDragging = false;
+      ui.dragZone.addEventListener('mousedown', (e) => {
+        if (state.mode !== 'playing') return;
+        mouseDragging = true;
+        const pt = clientToCanvas(e.clientX, e.clientY);
+        dragLastX = pt.x;
+        dragLastY = pt.y;
+        dragVisual = { active: true, x: pt.x, y: pt.y, ox: pt.x, oy: pt.y };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!mouseDragging || state.mode !== 'playing') return;
+        const pt = clientToCanvas(e.clientX, e.clientY);
+        const dx = (pt.x - dragLastX) * 1.15;
+        const dy = (pt.y - dragLastY) * 1.15;
+        dragLastX = pt.x;
+        dragLastY = pt.y;
+        dragVisual.x = pt.x;
+        dragVisual.y = pt.y;
+        if (state.player) {
+          state.player.x = clamp(state.player.x + dx, 68, W * 0.62);
+          state.player.y = clamp(state.player.y + dy, HUD_H + 46, H - 52);
+        }
+      });
+      window.addEventListener('mouseup', () => {
+        mouseDragging = false;
+        dragVisual.active = false;
+      });
+
+      // Right Charge Slash Button (Press & hold -> Release for Iaido Beam!)
+      function startChargeBtn(e) {
+        e.preventDefault();
+        if (state.mode !== 'playing') return;
+        audio.init();
+        chargeHeldTouch = true;
+        ui.chargeBtn.classList.add('pressed');
+      }
+      function releaseChargeBtn(e) {
+        e.preventDefault();
+        if (!chargeHeldTouch) return;
+        chargeHeldTouch = false;
+        ui.chargeBtn.classList.remove('pressed');
+        releaseChargeShot();
+      }
+      ui.chargeBtn.addEventListener('touchstart', startChargeBtn, { passive: false });
+      ui.chargeBtn.addEventListener('touchend', releaseChargeBtn, { passive: false });
+      ui.chargeBtn.addEventListener('touchcancel', releaseChargeBtn, { passive: false });
+      ui.chargeBtn.addEventListener('mousedown', startChargeBtn);
+      window.addEventListener('mouseup', () => {
+        if (chargeHeldTouch) {
+          chargeHeldTouch = false;
+          ui.chargeBtn.classList.remove('pressed');
+          releaseChargeShot();
+        }
+      });
+
+      // Right Bomb Button
+      function triggerBombBtn(e) {
+        e.preventDefault();
+        if (state.mode !== 'playing') return;
+        audio.init();
+        triggerBomb();
+      }
+      ui.bombBtn.addEventListener('touchstart', triggerBombBtn, { passive: false });
+      ui.bombBtn.addEventListener('mousedown', triggerBombBtn);
+
+      // Keyboard controls (PC support)
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        keys[e.code] = true;
+        audio.init();
+
+        if (e.code === 'KeyM') toggleMuteUI();
+        if (e.code === 'KeyP' && (state.mode === 'playing' || state.mode === 'paused')) togglePause();
+        if (state.mode === 'title' && (e.code === 'Enter' || e.code === 'Space')) startGame();
+        if ((state.mode === 'gameover' || state.mode === 'victory') && e.code === 'Enter') startGame();
+
+        if (state.mode === 'playing') {
+          if (e.code === 'Space' || e.code === 'KeyZ') {
+            chargeHeldKey = true;
+            ui.chargeBtn.classList.add('pressed');
+          }
+          if (e.code === 'KeyX' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+            triggerBomb();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
+        if (e.code === 'Space' || e.code === 'KeyZ') {
+          if (chargeHeldKey) {
+            chargeHeldKey = false;
+            ui.chargeBtn.classList.remove('pressed');
+            if (state.mode === 'playing') releaseChargeShot();
+          }
+        }
+      });
+
+      function toggleMuteUI() {
+        const m = audio.toggleMute();
+        ui.mute.textContent = m ? '音: 消' : '音: 入';
+        ui.mute.classList.toggle('muted', m);
+      }
+
+      function togglePause() {
+        if (state.mode === 'playing') {
+          state.mode = 'paused';
+          ui.pause.textContent = '再';
+        } else if (state.mode === 'paused') {
+          state.mode = 'playing';
+          ui.pause.textContent = '休';
+        }
+      }
+
+      ui.mute.addEventListener('click', toggleMuteUI);
+      ui.pause.addEventListener('click', togglePause);
+      ui.startBtn.addEventListener('click', () => { audio.init(); startGame(); });
+      ui.restartBtn.addEventListener('click', () => { audio.init(); startGame(); });
+
+      // =====================================================
+      // 6. GAMEPLAY ACTIONS & WAVE SCHEDULER
+      // =====================================================
+      function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+      function addScore(pts) {
+        state.score += pts;
+        if (state.score > highScore) {
+          highScore = state.score;
+          localStorage.setItem(HI_KEY, String(highScore));
+        }
+      }
+
+      function syncHUD() {
+        const p = state.player;
+        const stg = STAGES[state.stageIdx];
+        ui.stage.textContent = stg.badge + (state.loopCount > 1 ? `・二周` : '');
+        ui.score.textContent = String(state.score).padStart(7, '0');
+        ui.hi.textContent = String(highScore).padStart(7, '0');
+        if (p) {
+          ui.lives.textContent = p.lives > 0 ? '笠'.repeat(Math.min(5, p.lives)) : '—';
+          ui.weapon.textContent = p.weaponLv === 1 ? '一刀' : (p.weaponLv === 2 ? '二刀流' : '薙刀');
+          ui.bombCount.textContent = '残 ' + p.bombs;
+          if (p.charge >= 1.0) {
+            ui.chargeBtn.classList.add('ready');
+            ui.chargeText.textContent = '放て!!';
+          } else {
+            ui.chargeBtn.classList.remove('ready');
+            ui.chargeText.textContent = p.charging ? Math.floor(p.charge * 100) + '%' : '長押し溜め';
+          }
+        }
+      }
+
+      function startGame() {
+        state.score = 0;
+        state.loopCount = 1;
+        state.player = createPlayer();
+        ui.titleOverlay.classList.add('hidden');
+        ui.endOverlay.classList.add('hidden');
+        ui.pause.textContent = '休';
+        loadStage(0);
+      }
+
+      function loadStage(idx) {
+        state.stageIdx = idx;
+        const stg = STAGES[idx];
+        state.mode = 'playing';
+        state.stageTime = 0;
+        state.bannerTimer = 3.0;
+        state.bannerMain = stg.title;
+        state.bannerSub = stg.subtitle;
+        state.bossWarnTimer = 0;
+        state.enemies = [];
+        state.boss = null;
+        state.pBullets = [];
+        state.eBullets = [];
+        state.items = [];
+        state.slashes = [];
+        state.particles = [];
+        state.floatTexts = [];
+
+        // Expand wave schedule into individual spawns
+        state.spawnQueue = [];
+        stg.waves.forEach((w) => {
+          for (let i = 0; i < w.count; i++) {
+            state.spawnQueue.push({
+              t: w.t + i * w.spacing,
+              type: w.type,
+              y: w.y + (w.count > 1 && w.type !== 'rokurokubi' && w.type !== 'tsuchigumo' ? ((i % 3) - 1) * 56 : 0),
+              drop: (i === w.count - 1 && w.drop) ? w.drop : null,
+              done: false
+            });
+          }
+        });
+
+        audio.playBGM('stage');
+        syncHUD();
+      }
+
+      function fireAutoSlash(p) {
+        audio.se('slash');
+        const lv = p.weaponLv;
+        const sx = p.x + 42;
+        const sy = p.y;
+
+        // Close-range melee slash visual + short-range high-damage melee arc!
+        state.slashes.push({
+          x: p.x + 34,
+          y: p.y,
+          r: lv === 3 ? 115 : (lv === 2 ? 96 : 82),
+          lv,
+          life: 0.14,
+          maxLife: 0.14
+        });
+
+        // Close-range melee hitbox cuts nearby enemies directly!
+        const meleeR = lv === 3 ? 128 : (lv === 2 ? 105 : 88);
+        const meleeDmg = lv === 3 ? 14 : (lv === 2 ? 11 : 9);
+        for (const e of state.enemies) {
+          if (Math.hypot(e.x - (p.x + 28), e.y - p.y) < meleeR + e.r * 0.7) {
+            damageEnemy(e, meleeDmg);
+          }
+        }
+        if (state.boss && Math.hypot(state.boss.x - (p.x + 28), state.boss.y - p.y) < meleeR + 120) {
+          damageBoss(meleeDmg);
+        }
+
+        // Far-range flying slash waves!
+        if (lv === 1) {
+          state.pBullets.push({ x: sx, y: sy, vx: 860, vy: 0, dmg: 12, r: 22, kind: 'slash', color: '#1b508c' });
+        } else if (lv === 2) {
+          state.pBullets.push({ x: sx, y: sy - 16, vx: 900, vy: -35, dmg: 10, r: 20, kind: 'slash', color: '#1b508c' });
+          state.pBullets.push({ x: sx + 8, y: sy, vx: 920, vy: 0, dmg: 11, r: 22, kind: 'slash', color: '#2b73b8' });
+          state.pBullets.push({ x: sx, y: sy + 16, vx: 900, vy: 35, dmg: 10, r: 20, kind: 'slash', color: '#1b508c' });
+        } else {
+          // Lv3 Naginata: wide 5-way crescent waves + gold tip
+          const angles = [-0.26, -0.13, 0, 0.13, 0.26];
+          angles.forEach((ang, idx) => {
+            state.pBullets.push({
+              x: sx,
+              y: sy + (idx - 2) * 8,
+              vx: Math.cos(ang) * 940,
+              vy: Math.sin(ang) * 940,
+              dmg: idx === 2 ? 13 : 9,
+              r: idx === 2 ? 26 : 20,
+              kind: 'naginata',
+              color: idx === 2 ? '#e6b842' : '#1b508c'
+            });
+          });
+        }
+      }
+
+      function releaseChargeShot() {
+        const p = state.player;
+        if (!p) return;
+        if (p.charge >= 0.45) {
+          const full = p.charge >= 0.98;
+          audio.se('iaido');
+          state.shake = Math.max(state.shake, full ? 12 : 6);
+          state.flash = full ? 0.22 : 0.10;
+          state.flashColor = full ? '#fff4cc' : '#cce8ff';
+          state.pBullets.push({
+            x: p.x + 56,
+            y: p.y,
+            vx: full ? 1080 : 960,
+            vy: 0,
+            dmg: full ? 95 : 42,
+            r: full ? 72 : 42,
+            kind: 'iaido',
+            pierce: true,
+            cutsBullets: full,
+            hitIds: new Set(),
+            color: full ? '#e6b842' : '#2a75ba'
+          });
+          addFloatText(p.x + 40, p.y - 68, full ? '居合い・極!!' : '居合い一閃!', full ? '#ffd859' : '#8ad2ff');
+          spawnBurst(p.x + 48, p.y, full ? '#e6b842' : '#4ba0e8', 18);
+        }
+        p.charge = 0;
+        p.charging = false;
+        p.chargeNotified = false;
+      }
+
+      function triggerBomb() {
+        const p = state.player;
+        if (!p || p.bombs <= 0 || state.bombFx > 0.2) return;
+        p.bombs--;
+        p.invuln = Math.max(p.invuln, 2.2);
+        state.bombFx = 1.15;
+        state.shake = 18;
+        state.flash = 0.45;
+        state.flashColor = '#f4ebd4';
+        audio.se('bomb');
+        addFloatText(W * 0.5, H * 0.36, '奥義・富嶽大波一閃!!', '#ffd95e');
+
+        // Erase all enemy bullets into ink/foam sparkles!
+        for (const b of state.eBullets) {
+          spawnBurst(b.x, b.y, '#e8f4ff', 4);
+          addScore(20);
+        }
+        state.eBullets = [];
+
+        // Heavy damage to all enemies & boss
+        for (const e of [...state.enemies]) {
+          damageEnemy(e, 140);
+        }
+        if (state.boss) {
+          damageBoss(165);
+        }
+        syncHUD();
+      }
+
+      function spawnEnemy(type, y, drop) {
+        const def = ENEMY_DEFS[type];
+        const hpScale = 1 + (state.loopCount - 1) * 0.45;
+        const isGround = def.ai === 'turret' || def.ai === 'turretSpread';
+        state.enemies.push({
+          id: Math.random(),
+          type,
+          def,
+          x: W + 80,
+          y: isGround ? (H - 110) : clamp(y, HUD_H + 66, H - 150),
+          baseY: clamp(y, HUD_H + 80, H - 170),
+          r: Math.min(def.w, def.h) * 0.36,
+          hp: Math.round(def.hp * hpScale),
+          maxHp: Math.round(def.hp * hpScale),
+          t: Math.random() * 6,
+          fireTimer: (def.fireCd || 1.8) * (0.55 + Math.random() * 0.45),
+          flash: 0,
+          drop
+        });
+      }
+
+      function spawnBoss() {
+        const cfg = STAGES[state.stageIdx].boss;
+        const hpScale = 1 + (state.loopCount - 1) * 0.5;
+        state.boss = {
+          cfg,
+          x: W + 240,
+          targetX: W - 240,
+          y: H * 0.5,
+          hp: Math.round(cfg.hp * hpScale),
+          maxHp: Math.round(cfg.hp * hpScale),
+          t: 0,
+          phase: 0,
+          fireTimer: 1.4,
+          patternIdx: 0,
+          flash: 0,
+          entering: true
+        };
+        state.bossWarnTimer = 2.6;
+        audio.se('bossWarn');
+        audio.playBGM('boss');
+      }
+
+      function spawnItem(x, y, kind) {
+        state.items.push({
+          x, y,
+          vx: -115,
+          vy: 0,
+          t: 0,
+          kind // power | bomb | 1up
+        });
+      }
+
+      function damageEnemy(e, dmg) {
+        if (e.hp <= 0) return;
+        e.hp -= dmg;
+        e.flash = 0.1;
+        audio.se('hit');
+        spawnBurst(e.x - 10, e.y, '#fff2c2', 4);
+        if (e.hp <= 0) {
+          audio.se('kill');
+          addScore(e.def.score);
+          spawnBurst(e.x, e.y, '#c23023', 14);
+          spawnBurst(e.x, e.y, '#f4ebd4', 8);
+          addFloatText(e.x, e.y - 24, '+' + e.def.score, '#ffe694');
+          if (e.drop) {
+            spawnItem(e.x, e.y, e.drop);
+          } else if (Math.random() < 0.09) {
+            spawnItem(e.x, e.y, Math.random() < 0.72 ? 'power' : 'bomb');
+          }
+        }
+      }
+
+      function damageBoss(dmg) {
+        const b = state.boss;
+        if (!b || b.hp <= 0 || b.entering) return;
+        b.hp -= dmg;
+        b.flash = 0.08;
+        audio.se('hit');
+        spawnBurst(b.x - 100 + Math.random() * 60, b.y + (Math.random() - 0.5) * 140, '#ffe89a', 5);
+        if (b.hp <= 0) {
+          b.hp = 0;
+          audio.se('bomb');
+          audio.se('stageClear');
+          audio.stopBGM();
+          state.shake = 22;
+          state.flash = 0.55;
+          state.flashColor = '#fff6dc';
+          addScore(b.cfg.score);
+          spawnBurst(b.x, b.y, '#c23023', 42);
+          spawnBurst(b.x, b.y, '#e6b842', 32);
+          spawnBurst(b.x, b.y, '#142b47', 24);
+          state.eBullets = [];
+          state.enemies = [];
+          state.boss = null;
+
+          // Stage Clear -> Next Stage or Victory!
+          state.mode = 'stageClear';
+          state.bannerTimer = 3.2;
+          state.bannerMain = STAGES[state.stageIdx].title + ' 討伐完了！';
+          state.bannerSub = '撃破報奨 +' + b.cfg.score + '点';
+          syncHUD();
+        }
+      }
+
+      function hurtPlayer() {
+        const p = state.player;
+        if (!p || p.invuln > 0) return;
+        audio.se('hurt');
+        state.shake = 16;
+        state.flash = 0.35;
+        state.flashColor = '#c23023';
+        spawnBurst(p.x, p.y, '#c23023', 24);
+        p.lives--;
+        p.weaponLv = Math.max(1, p.weaponLv - 1);
+        p.invuln = 2.6;
+        p.charge = 0;
+        // Clear nearby bullets for fair recovery
+        state.eBullets = state.eBullets.filter((b) => Math.hypot(b.x - p.x, b.y - p.y) > 220);
+
+        if (p.lives <= 0) {
+          state.mode = 'gameover';
+          audio.stopBGM();
+          ui.endBadge.textContent = '無念・討ち死に';
+          ui.endTitle.textContent = '力尽きた…';
+          ui.endDesc.textContent = '富嶽を覆う妖魔はなお強大なり。再び刀を取り、百鬼を断て！';
+          ui.endScore.textContent = `得点：${String(state.score).padStart(7, '0')} ／ 最高記録：${String(highScore).padStart(7, '0')}`;
+          ui.endOverlay.classList.remove('hidden');
+        }
+        syncHUD();
+      }
+
+      function spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 70 + Math.random() * 260;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            r: 3 + Math.random() * 6,
+            color,
+            life: 0.25 + Math.random() * 0.35,
+            maxLife: 0.6
+          });
+        }
+      }
+
+      function addFloatText(x, y, text, color) {
+        state.floatTexts.push({ x, y, text, color, life: 1.05 });
+      }
+
+      function fireEnemyBullet(x, y, vx, vy, kind = 'red', r = 10) {
+        state.eBullets.push({ x, y, vx, vy, kind, r });
+      }
+
+      function fireAimed(x, y, speed, kind = 'red', spreadAngles = [0]) {
+        const p = state.player;
+        const base = Math.atan2(p.y - y, p.x - x);
+        spreadAngles.forEach((off) => {
+          const a = base + off;
+          fireEnemyBullet(x, y, Math.cos(a) * speed, Math.sin(a) * speed, kind, 10);
+        });
+      }
+
+      // =====================================================
+      // 7. MAIN UPDATE LOOP (60fps Fixed-Safe Delta)
+      // =====================================================
+      function update(dt) {
+        state.time += dt;
+        state.scrollX += (state.mode === 'playing' || state.mode === 'stageClear' ? 140 : 45) * dt;
+
+        // Ambient weather update
+        const stg = STAGES[state.stageIdx];
+        for (const w of state.weather) {
+          w.x += w.vx * dt * (stg.weather === 'rain' ? 2.4 : 1);
+          w.y += w.vy * dt * (stg.weather === 'rain' ? 4.2 : 1);
+          w.rot += dt * 2.5;
+          if (w.x < -30) w.x = W + 30;
+          if (w.y > H + 30) { w.y = -20; w.x = Math.random() * W; }
+        }
+        if (stg.weather === 'rain' && Math.random() < dt * 0.35) {
+          state.lightning = 0.22;
+        }
+        if (state.lightning > 0) state.lightning = Math.max(0, state.lightning - dt);
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 36);
+        if (state.flash > 0) state.flash = Math.max(0, state.flash - dt);
+        if (state.bombFx > 0) state.bombFx = Math.max(0, state.bombFx - dt);
+        if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
+        if (state.bossWarnTimer > 0) state.bossWarnTimer = Math.max(0, state.bossWarnTimer - dt);
+
+        if (state.mode === 'stageClear') {
+          updateParticles(dt);
+          if (state.bannerTimer <= 0) {
+            if (state.stageIdx + 1 < STAGES.length) {
+              loadStage(state.stageIdx + 1);
+            } else {
+              // All 3 stages clear -> Victory!
+              state.mode = 'victory';
+              ui.endBadge.textContent = '富嶽妖怪退治・完結';
+              ui.endTitle.textContent = '天下泰平！';
+              ui.endDesc.textContent = '神奈川沖・赤富士・黒富士の三景すべての大妖を斬り伏せ、浮世に平和が戻った！';
+              ui.endScore.textContent = `最終得点：${String(state.score).padStart(7, '0')} ／ 最高記録：${String(highScore).padStart(7, '0')}`;
+              ui.endOverlay.classList.remove('hidden');
+            }
+          }
+          return;
+        }
+
+        if (state.mode !== 'playing') return;
+
+        // Pause automatically if portrait mobile overlay is active
+        if (window.innerHeight > window.innerWidth && window.innerWidth <= 900) return;
+
+        state.stageTime += dt;
+        const p = state.player;
+
+        // Keyboard movement
+        const kdx = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
+        const kdy = ((keys.ArrowDown || keys.KeyS) ? 1 : 0) - ((keys.ArrowUp || keys.KeyW) ? 1 : 0);
+        if (kdx !== 0 || kdy !== 0) {
+          const len = Math.hypot(kdx, kdy);
+          p.x = clamp(p.x + (kdx / len) * 440 * dt, 68, W * 0.62);
+          p.y = clamp(p.y + (kdy / len) * 440 * dt, HUD_H + 46, H - 52);
+        }
+
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+        p.naginataAngle += dt * 9.5;
+
+        // Charge Iaido hold check
+        p.charging = chargeHeldTouch || chargeHeldKey;
+        if (p.charging) {
+          p.charge = Math.min(1.0, p.charge + dt * 1.08);
+          if (p.charge >= 1.0 && !p.chargeNotified) {
+            p.chargeNotified = true;
+            audio.se('chargeReady');
+          }
+        }
+
+        // Auto-fire flying slash waves! (Always active while playing!)
+        p.fireTimer -= dt;
+        const fireInterval = p.weaponLv === 3 ? 0.16 : (p.weaponLv === 2 ? 0.18 : 0.21);
+        if (p.fireTimer <= 0) {
+          p.fireTimer = fireInterval;
+          fireAutoSlash(p);
+        }
+
+        // Lv3 Naginata rotating blade aura continuous close-range protection
+        if (p.weaponLv === 3) {
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) < 102 + e.r * 0.6) {
+              damageEnemy(e, 34 * dt);
+            }
+          }
+        }
+
+        // Stage wave spawns
+        for (const s of state.spawnQueue) {
+          if (!s.done && state.stageTime >= s.t) {
+            s.done = true;
+            spawnEnemy(s.type, s.y, s.drop);
+          }
+        }
+        if (!state.boss && state.stageTime >= stg.duration && state.enemies.length === 0) {
+          spawnBoss();
+        }
+
+        // Update Player Bullets
+        for (const b of state.pBullets) {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+
+          // Iaido full-charge beam slices through enemy bullets!
+          if (b.cutsBullets) {
+            for (const eb of state.eBullets) {
+              if (!eb.dead && Math.hypot(eb.x - b.x, eb.y - b.y) < b.r + eb.r) {
+                eb.dead = true;
+                spawnBurst(eb.x, eb.y, '#ffe89a', 3);
+              }
+            }
+          }
+
+          // Hit Enemies
+          for (const e of state.enemies) {
+            if (e.hp <= 0) continue;
+            if (b.pierce && b.hitIds.has(e.id)) continue;
+            if (Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) {
+              damageEnemy(e, b.dmg);
+              if (b.pierce) b.hitIds.add(e.id);
+              else { b.dead = true; break; }
+            }
+          }
+          // Hit Boss
+          if (!b.dead && state.boss && !state.boss.entering) {
+            const bo = state.boss;
+            if (!(b.pierce && b.hitIds.has('boss')) && Math.abs(b.x - bo.x) < bo.cfg.w * 0.36 + b.r && Math.abs(b.y - bo.y) < bo.cfg.h * 0.38 + b.r) {
+              damageBoss(b.dmg);
+              if (b.pierce) b.hitIds.add('boss');
+              else b.dead = true;
+            }
+          }
+        }
+        state.pBullets = state.pBullets.filter((b) => !b.dead && b.x < W + 120 && b.y > -80 && b.y < H + 80);
+
+        // Update Enemies
+        for (const e of state.enemies) {
+          e.t += dt;
+          if (e.flash > 0) e.flash -= dt;
+          const d = e.def;
+
+          if (d.ai === 'straight') {
+            e.x -= d.spd * dt;
+          } else if (d.ai === 'wave') {
+            e.x -= d.spd * dt;
+            e.y = clamp(e.baseY + Math.sin(e.t * d.freq) * d.amp, HUD_H + 56, H - 90);
+          } else if (d.ai === 'shooter' || d.ai === 'spread') {
+            if (e.x > W * 0.72) e.x -= d.spd * dt;
+            else e.x -= d.spd * 0.32 * dt;
+            e.y = clamp(e.baseY + Math.sin(e.t * 2.1) * 44, HUD_H + 62, H - 120);
+            e.fireTimer -= dt;
+            if (e.fireTimer <= 0 && e.x < W - 40 && e.x > p.x + 80) {
+              e.fireTimer = d.fireCd;
+              if (d.ai === 'spread') fireAimed(e.x - 32, e.y, 330, 'indigo', [-0.26, 0, 0.26]);
+              else fireAimed(e.x - 28, e.y, 340, 'red', [0]);
+            }
+          } else if (d.ai === 'turret' || d.ai === 'turretSpread') {
+            // Rides along the foreground waves / rocky ground!
+            e.x -= d.spd * dt;
+            e.fireTimer -= dt;
+            if (e.fireTimer <= 0 && e.x < W - 30 && e.x > 120) {
+              e.fireTimer = d.fireCd;
+              if (d.ai === 'turretSpread') fireAimed(e.x - 20, e.y - 35, 310, 'indigo', [-0.34, 0, 0.34]);
+              else fireAimed(e.x - 24, e.y - 48, 340, 'red', [0]);
+            }
+          }
+
+          // Enemy collision with Player
+          if (e.hp > 0 && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
+            hurtPlayer();
+          }
+        }
+        state.enemies = state.enemies.filter((e) => e.hp > 0 && e.x > -140);
+
+        // Update Boss & Multi-Pattern Danmaku!
+        if (state.boss) {
+          updateBoss(dt);
+        }
+
+        // Update Enemy Bullets
+        for (const b of state.eBullets) {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (!b.dead && Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r - 2) {
+            b.dead = true;
+            hurtPlayer();
+          }
+        }
+        state.eBullets = state.eBullets.filter((b) => !b.dead && b.x > -40 && b.x < W + 40 && b.y > -40 && b.y < H + 40);
+
+        // Update Items
+        for (const it of state.items) {
+          it.t += dt;
+          it.x += it.vx * dt;
+          it.y += Math.sin(it.t * 4.5) * 42 * dt;
+          if (Math.hypot(it.x - p.x, it.y - p.y) < 48) {
+            it.collected = true;
+            audio.se('item');
+            if (it.kind === 'power') {
+              if (p.weaponLv < 3) {
+                p.weaponLv++;
+                const label = p.weaponLv === 2 ? '二刀流 覚醒!!' : '薙刀・回転斬り 覚醒!!';
+                addFloatText(p.x, p.y - 58, label, '#ffe066');
+              } else {
+                addScore(2000);
+                addFloatText(p.x, p.y - 58, '極み +2000', '#ffe066');
+              }
+            } else if (it.kind === 'bomb') {
+              p.bombs = Math.min(5, p.bombs + 1);
+              addFloatText(p.x, p.y - 58, '奥義 +1', '#ff8066');
+            } else if (it.kind === '1up') {
+              p.lives = Math.min(5, p.lives + 1);
+              addFloatText(p.x, p.y - 58, '残機 +1 (1UP!)', '#94ff9e');
+            }
+            spawnBurst(it.x, it.y, '#e6b842', 12);
+          }
+        }
+        state.items = state.items.filter((it) => !it.collected && it.x > -60);
+
+        updateParticles(dt);
+        syncHUD();
+      }
+
+      function updateBoss(dt) {
+        const b = state.boss;
+        const p = state.player;
+        b.t += dt;
+        if (b.flash > 0) b.flash -= dt;
+
+        if (b.entering) {
+          b.x += (b.targetX - b.x) * Math.min(1, dt * 2.4);
+          if (Math.abs(b.x - b.targetX) < 6) {
+            b.x = b.targetX;
+            b.entering = false;
+          }
+          return;
+        }
+
+        const hpRatio = b.hp / b.maxHp;
+        const rage = hpRatio < 0.45 ? 1.35 : 1.0;
+
+        // Smooth imposing hover movement
+        b.y = H * 0.5 + Math.sin(b.t * 1.15 * rage) * 145;
+        b.x = b.targetX + Math.cos(b.t * 0.8) * 38;
+
+        // Boss contact damage
+        if (Math.abs(p.x - b.x) < b.cfg.w * 0.30 && Math.abs(p.y - b.y) < b.cfg.h * 0.30) {
+          hurtPlayer();
+        }
+
+        // Boss Danmaku Patterns per Stage!
+        b.fireTimer -= dt * rage;
+        if (b.fireTimer <= 0) {
+          b.patternIdx = (b.patternIdx + 1) % 3;
+          const ox = b.x - 110;
+          const oy = b.y;
+
+          if (state.stageIdx === 0) {
+            // Stage 1 Boss: Ootako (Ink bursts, Wave fan, Spiral)
+            if (b.patternIdx === 0) {
+              for (let i = -3; i <= 3; i++) {
+                const a = Math.PI + i * 0.17;
+                fireEnemyBullet(ox, oy, Math.cos(a) * 320, Math.sin(a) * 320, 'indigo', 11);
+              }
+              b.fireTimer = 1.25;
+            } else if (b.patternIdx === 1) {
+              fireAimed(ox, oy - 75, 360, 'red', [-0.22, 0, 0.22]);
+              fireAimed(ox, oy + 75, 360, 'red', [-0.22, 0, 0.22]);
+              b.fireTimer = 1.15;
+            } else {
+              const cnt = hpRatio < 0.45 ? 14 : 10;
+              for (let i = 0; i < cnt; i++) {
+                const a = b.t + (i / cnt) * Math.PI * 2;
+                fireEnemyBullet(ox, oy, Math.cos(a) * 265, Math.sin(a) * 265, i % 2 ? 'red' : 'indigo', 10);
+              }
+              b.fireTimer = 1.4;
+            }
+          } else if (state.stageIdx === 1) {
+            // Stage 2 Boss: Crimson Firebird (Flame ring, Aimed volley, Sweeping fire arc)
+            if (b.patternIdx === 0) {
+              const cnt = hpRatio < 0.45 ? 16 : 12;
+              for (let i = 0; i < cnt; i++) {
+                const a = (i / cnt) * Math.PI * 2 + b.t * 0.7;
+                fireEnemyBullet(ox, oy, Math.cos(a) * 290, Math.sin(a) * 290, 'red', 11);
+              }
+              b.fireTimer = 1.2;
+            } else if (b.patternIdx === 1) {
+              fireAimed(ox - 20, oy, 410, 'gold', [-0.3, -0.15, 0, 0.15, 0.3]);
+              b.fireTimer = 1.1;
+            } else {
+              for (let i = -4; i <= 4; i++) {
+                const a = Math.PI + i * 0.12 + Math.sin(b.t * 2) * 0.15;
+                fireEnemyBullet(ox, oy + i * 18, Math.cos(a) * 350, Math.sin(a) * 350, 'red', 10);
+              }
+              b.fireTimer = 1.3;
+            }
+          } else {
+            // Stage 3 Final Boss: Gashadokuro (Eye beams, Bone spiral, Massive cross danmaku!)
+            if (b.patternIdx === 0) {
+              // Twin glowing eye lasers!
+              fireAimed(b.x - 105, b.y - 68, 430, 'red', [-0.14, 0, 0.14]);
+              fireAimed(b.x - 55, b.y - 68, 430, 'gold', [-0.14, 0, 0.14]);
+              b.fireTimer = 1.05;
+            } else if (b.patternIdx === 1) {
+              const cnt = hpRatio < 0.45 ? 18 : 14;
+              for (let i = 0; i < cnt; i++) {
+                const a = (i / cnt) * Math.PI * 2 + b.t * 1.4;
+                fireEnemyBullet(b.x - 95, b.y + 40, Math.cos(a) * 285, Math.sin(a) * 285, i % 2 ? 'indigo' : 'gold', 11);
+              }
+              b.fireTimer = 1.15;
+            } else {
+              // Claw sweep + radial shock
+              for (let i = -5; i <= 5; i++) {
+                const a = Math.PI + i * 0.13;
+                fireEnemyBullet(b.x - 140, b.y + 95, Math.cos(a) * 340, Math.sin(a) * 340, 'red', 11);
+              }
+              fireAimed(b.x - 85, b.y - 50, 380, 'indigo', [-0.24, 0.24]);
+              b.fireTimer = 1.25;
+            }
+          }
+        }
+      }
+
+      function updateParticles(dt) {
+        for (const sl of state.slashes) sl.life -= dt;
+        state.slashes = state.slashes.filter((s) => s.life > 0);
+        for (const pt of state.particles) {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+        }
+        state.particles = state.particles.filter((p) => p.life > 0);
+        for (const ft of state.floatTexts) {
+          ft.y -= 42 * dt;
+          ft.life -= dt;
+        }
+        state.floatTexts = state.floatTexts.filter((f) => f.life > 0);
+      }
+
+      // =====================================================
+      // 8. RENDERING (60fps Canvas, 3-Layer Seamless Parallax Ukiyo-e)
+      // =====================================================
+      function drawFarLayer(key) {
+        const im = IMG[key];
+        if (!im || !im.complete || !im.naturalWidth) return;
+        // Slow majestic panoramic drift across Mt. Fuji with zero tiling seam!
+        const panSpan = 160;
+        const dw = W + panSpan;
+        const prog = 0.5 - 0.5 * Math.cos(state.time * 0.09);
+        const x = -Math.floor(prog * panSpan);
+        ctx.drawImage(im, x, 0, dw, H);
+      }
+
+      function drawParallaxLayer(key, speedMult) {
+        const im = IMG[key];
+        if (!im || !im.complete || !im.naturalWidth) return;
+        // Mirrored [Normal][Flipped] seamless infinite scroll — eliminates vertical edge seams!
+        const period = W * 2;
+        const offset = ((state.scrollX * speedMult) % period + period) % period;
+        for (let k = -1; k <= 2; k++) {
+          const tileX = k * W - offset;
+          if (tileX > W + 2 || tileX + W < -2) continue;
+          const flipped = ((k % 2) + 2) % 2 === 1;
+          ctx.save();
+          if (flipped) {
+            ctx.translate(Math.round(tileX + W), 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(im, 0, 0, W + 1, H);
+          } else {
+            ctx.drawImage(im, Math.round(tileX), 0, W + 1, H);
+          }
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (state.shake > 0.3) {
+          ctx.translate((Math.random() - 0.5) * state.shake * 2, (Math.random() - 0.5) * state.shake * 2);
+        }
+
+        const stg = STAGES[state.stageIdx];
+
+        // 1. 3-Layer Parallax Background (Far -> Mid -> Near)
+        ctx.fillStyle = '#f4ebd4';
+        ctx.fillRect(0, 0, W, H);
+        drawFarLayer(stg.bg[0]);
+        drawParallaxLayer(stg.bg[1], 0.44);
+
+        // Stage 3 lightning flash in clouds
+        if (state.lightning > 0) {
+          ctx.fillStyle = `rgba(255, 250, 224, ${state.lightning * 1.4})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Ground turrets sit right behind foreground wave crest / rocks
+        for (const e of state.enemies) {
+          if (e.def.ai === 'turret' || e.def.ai === 'turretSpread') drawEnemy(e);
+        }
+
+        // Foreground 3rd parallax layer (Great Wave / Pine Ridge / Volcanic Crags)
+        drawParallaxLayer(stg.bg[2], 0.90);
+
+        // 2. Boss
+        if (state.boss) drawBoss(state.boss);
+
+        // 3. Airborne Enemies
+        for (const e of state.enemies) {
+          if (e.def.ai !== 'turret' && e.def.ai !== 'turretSpread') drawEnemy(e);
+        }
+
+        // 4. Items
+        for (const it of state.items) {
+          const im = IMG['item_' + it.kind];
+          const pulse = 1 + Math.sin(it.t * 8) * 0.08;
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = 'rgba(244, 235, 212, 0.35)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 32, 0, Math.PI * 2);
+          ctx.fill();
+          if (im && im.complete && im.naturalWidth) {
+            ctx.drawImage(im, -28, -28, 56, 56);
+          }
+          ctx.restore();
+        }
+
+        // 5. Player & Melee Slashes
+        if (state.player && state.mode !== 'title') {
+          drawPlayer(state.player);
+        }
+        for (const sl of state.slashes) {
+          const a = sl.life / sl.maxLife;
+          ctx.save();
+          ctx.translate(sl.x, sl.y);
+          ctx.globalAlpha = a * 0.85;
+          ctx.strokeStyle = sl.lv === 3 ? '#e6b842' : '#1b508c';
+          ctx.lineWidth = sl.lv === 3 ? 20 : 14;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, sl.r, -1.05, 1.05);
+          ctx.stroke();
+          ctx.strokeStyle = '#fff9e6';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6. Player Flying Slash Waves & Iaido Beams
+        for (const b of state.pBullets) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          if (b.kind === 'iaido') {
+            // Massive golden/indigo Iaido crescent shockwave!
+            ctx.shadowColor = b.color;
+            ctx.shadowBlur = 24;
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = b.r * 0.45;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-b.r * 0.45, 0, b.r, -1.12, 1.12);
+            ctx.stroke();
+            ctx.strokeStyle = '#fffef2';
+            ctx.lineWidth = b.r * 0.18;
+            ctx.beginPath();
+            ctx.arc(-b.r * 0.42, 0, b.r, -1.0, 1.0);
+            ctx.stroke();
+          } else {
+            const ang = Math.atan2(b.vy, b.vx);
+            ctx.rotate(ang);
+            ctx.shadowColor = b.color;
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-18, 0, b.r + 8, -0.95, 0.95);
+            ctx.stroke();
+            ctx.strokeStyle = '#fff9eb';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(-15, 0, b.r + 8, -0.82, 0.82);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 7. Enemy Ukiyo-e Danmaku Bullets (High contrast for readability!)
+        for (const b of state.eBullets) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.fillStyle = b.kind === 'indigo' ? '#12294a' : (b.kind === 'gold' ? '#d4951c' : '#c2291e');
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r + 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff9eb';
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          ctx.fillStyle = '#fff9eb';
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 8. Particles & Floating Score/Skill Texts
+        for (const pt of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.font = 'bold 22px "Hiragino Mincho ProN", "Yu Mincho", serif';
+        ctx.textAlign = 'center';
+        for (const ft of state.floatTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+          ctx.fillStyle = '#0c1524';
+          ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        // 9. Weather Overlay (Wave spray / Sakura petals / Diagonal rain)
+        renderWeather(stg.weather);
+
+        // 10. Bomb Fullscreen Ukiyo-e Wave Slash FX
+        if (state.bombFx > 0) {
+          const prog = 1 - state.bombFx / 1.15;
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.85, state.bombFx);
+          ctx.strokeStyle = '#142b47';
+          ctx.lineWidth = 42 * (1 - prog * 0.5);
+          ctx.beginPath();
+          ctx.arc(W * 0.25, H * 0.5, 120 + prog * 1150, -0.9, 0.9);
+          ctx.stroke();
+          ctx.strokeStyle = '#f4ebd4';
+          ctx.lineWidth = 14;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 11. Screen Flash
+        if (state.flash > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.75, state.flash);
+          ctx.fillStyle = state.flashColor;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+
+        // 12. Boss HP Gauge (Top Center below HUD)
+        if (state.boss) {
+          drawBossGauge(state.boss);
+        }
+
+        // 13. Touch Relative Drag Visual Feedback
+        if (dragVisual.active && state.mode === 'playing') {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(244, 235, 212, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(dragVisual.x, dragVisual.y, 44, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(20, 43, 71, 0.22)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 14. Stage Banner / Boss Warning / Pause Banner
+        if (state.bannerTimer > 0 && state.mode !== 'title') {
+          drawScrollBanner(state.bannerMain, state.bannerSub, Math.min(1, state.bannerTimer));
+        } else if (state.bossWarnTimer > 0 && Math.floor(state.time * 8) % 2 === 0) {
+          drawScrollBanner('大妖出現!!', state.boss ? state.boss.cfg.name : '', 1, true);
+        }
+
+        if (state.mode === 'paused') {
+          ctx.fillStyle = 'rgba(10, 22, 39, 0.62)';
+          ctx.fillRect(0, 0, W, H);
+          drawScrollBanner('一時停止', 'Pキー または「再」ボタンで再開', 1);
+        }
+
+        ctx.restore();
+      }
+
+      function drawPlayer(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) {
+          ctx.globalAlpha = 0.42;
+        }
+
+        // Lv3 Naginata swirling ring around player!
+        if (p.weaponLv === 3) {
+          ctx.save();
+          ctx.rotate(p.naginataAngle);
+          ctx.strokeStyle = 'rgba(230, 184, 66, 0.65)';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 86, 0, Math.PI * 1.35);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(40, 118, 190, 0.72)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 92, Math.PI, Math.PI * 2.2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Iaido Charge Aura Ring
+        if (p.charge > 0.1) {
+          ctx.save();
+          ctx.strokeStyle = p.charge >= 1.0 ? '#ffe066' : '#58b4ff';
+          ctx.lineWidth = p.charge >= 1.0 ? 8 : 5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 62 + Math.sin(state.time * 24) * 4, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * p.charge);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const key = p.weaponLv === 1 ? 'player_lv1' : (p.weaponLv === 2 ? 'player_lv2' : 'player_lv3');
+        const im = IMG[key];
+        const drawH = p.weaponLv === 3 ? 156 : (p.weaponLv === 2 ? 142 : 132);
+        if (im && im.complete && im.naturalWidth) {
+          const drawW = drawH * (im.naturalWidth / im.naturalHeight);
+          ctx.drawImage(im, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        }
+
+        // Subtle hitbox center glint (classic SHMUP visual aid)
+        ctx.fillStyle = 'rgba(255, 245, 210, 0.85)';
+        ctx.strokeStyle = '#c23023';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawEnemy(e) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        if (e.flash > 0) ctx.filter = 'brightness(2.2)';
+        const im = IMG[e.def.img];
+        if (im && im.complete && im.naturalWidth) {
+          ctx.drawImage(im, -e.def.w * 0.5, -e.def.h * 0.5, e.def.w, e.def.h);
+        }
+        ctx.restore();
+        // Red aura ring if carrying a guaranteed drop item
+        if (e.drop) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(230, 184, 66, 0.72)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r + 10, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawBoss(b) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        if (b.flash > 0) ctx.filter = 'brightness(2.0)';
+        const im = IMG[b.cfg.key];
+        if (im && im.complete && im.naturalWidth) {
+          const aspect = im.naturalWidth / im.naturalHeight;
+          const dh = b.cfg.h;
+          const dw = dh * aspect;
+          ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+        }
+        ctx.restore();
+      }
+
+      function drawBossGauge(b) {
+        const bw = 420;
+        const bx = (W - bw) * 0.5;
+        const by = HUD_H + 14;
+        ctx.save();
+        ctx.fillStyle = 'rgba(14, 31, 54, 0.88)';
+        ctx.fillRect(bx - 12, by - 4, bw + 24, 42);
+        ctx.strokeStyle = '#f4ebd4';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - 12, by - 4, bw + 24, 42);
+
+        ctx.font = 'bold 16px "Hiragino Mincho ProN", serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffe599';
+        ctx.fillText(b.cfg.name, W * 0.5, by + 13);
+
+        ctx.fillStyle = '#1d1014';
+        ctx.fillRect(bx, by + 20, bw, 12);
+        const ratio = Math.max(0, b.hp / b.maxHp);
+        ctx.fillStyle = ratio < 0.45 ? '#e84125' : '#c23023';
+        ctx.fillRect(bx, by + 20, bw * ratio, 12);
+        ctx.strokeStyle = '#f4ebd4';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, by + 20, bw, 12);
+        ctx.restore();
+      }
+
+      function drawScrollBanner(main, sub, alpha, warn = false) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha);
+        ctx.fillStyle = warn ? 'rgba(150, 26, 20, 0.88)' : 'rgba(14, 31, 54, 0.86)';
+        ctx.fillRect(0, H * 0.38, W, 136);
+        ctx.fillStyle = '#e6b842';
+        ctx.fillRect(0, H * 0.38, W, 4);
+        ctx.fillRect(0, H * 0.38 + 132, W, 4);
+
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 42px "Hiragino Mincho ProN", "Yu Mincho", serif';
+        ctx.fillStyle = '#f4ebd4';
+        ctx.fillText(main, W * 0.5, H * 0.38 + 64);
+        if (sub) {
+          ctx.font = 'bold 20px "Hiragino Mincho ProN", "Yu Mincho", serif';
+          ctx.fillStyle = '#ffe18c';
+          ctx.fillText(sub, W * 0.5, H * 0.38 + 106);
+        }
+        ctx.restore();
+      }
+
+      function renderWeather(type) {
+        ctx.save();
+        for (const w of state.weather) {
+          if (type === 'spray') {
+            ctx.fillStyle = 'rgba(248, 244, 232, 0.65)';
+            ctx.beginPath();
+            ctx.arc(w.x, w.y, w.size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (type === 'petals') {
+            ctx.save();
+            ctx.translate(w.x, w.y);
+            ctx.rotate(w.rot);
+            ctx.fillStyle = 'rgba(255, 205, 210, 0.75)';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, w.size, w.size * 0.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (type === 'rain') {
+            ctx.strokeStyle = 'rgba(235, 242, 250, 0.38)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w.x, w.y);
+            ctx.lineTo(w.x - 14, w.y + 26);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // =====================================================
+      // 9. BOOTSTRAP & 60FPS RAF LOOP
+      // =====================================================
+      loadAssets();
+      initWeather();
+
+      let last = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+        last = now;
+        update(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
