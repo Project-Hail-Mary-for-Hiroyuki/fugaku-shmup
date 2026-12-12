@@ -171,12 +171,12 @@
     #btn-bomb .b-main { font-size: clamp(12px, 1.7vw, 16px); line-height: 1.05; }
     #btn-bomb .b-sub { font-size: clamp(9px, 1.15vw, 11px); color: var(--gold); }
 
-    /* Bottom-Left Virtual Thumb Stick (Left/Right Move + Up/Diagonal-Up Jump!) */
+    /* Bottom-Left Compact Virtual Thumb Stick (Left/Right Move + Up/Diagonal Double Jump!) */
     #stick-zone {
       position: absolute;
       left: 0;
       top: 56px;
-      width: 48%;
+      width: 46%;
       bottom: 0;
       pointer-events: auto;
       touch-action: none;
@@ -185,14 +185,14 @@
 
     #stick-base {
       position: absolute;
-      left: clamp(22px, 4vw, 48px);
-      bottom: clamp(20px, 4vh, 36px);
-      width: clamp(128px, 21vw, 172px);
-      height: clamp(128px, 21vw, 172px);
+      left: clamp(8px, 1.3vw, 16px);
+      bottom: clamp(8px, 1.6vh, 14px);
+      width: clamp(84px, 13.2vw, 112px);
+      height: clamp(84px, 13.2vw, 112px);
       border-radius: 50%;
-      background: radial-gradient(circle at center, rgba(20, 43, 71, 0.34) 0%, rgba(10, 24, 41, 0.62) 100%);
-      border: 3px solid rgba(244, 235, 212, 0.72);
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.38);
+      background: radial-gradient(circle at center, rgba(20, 43, 71, 0.36) 0%, rgba(10, 24, 41, 0.66) 100%);
+      border: 2.5px solid rgba(244, 235, 212, 0.78);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.4);
       pointer-events: none;
       transition: border-color 0.12s ease;
     }
@@ -203,16 +203,16 @@
 
     .stick-dir {
       position: absolute;
-      font-size: clamp(13px, 2vw, 18px);
+      font-size: clamp(10px, 1.45vw, 14px);
       font-weight: 900;
-      color: rgba(244, 235, 212, 0.65);
-      text-shadow: 1px 1px 3px #000;
+      color: rgba(244, 235, 212, 0.72);
+      text-shadow: 1px 1px 2px #000;
       pointer-events: none;
       transition: color 0.08s ease, transform 0.08s ease;
     }
-    .stick-dir.up    { top: 8px; left: 50%; transform: translateX(-50%); }
-    .stick-dir.left  { left: 12px; top: 50%; transform: translateY(-50%); }
-    .stick-dir.right { right: 12px; top: 50%; transform: translateY(-50%); }
+    .stick-dir.up    { top: 4px; left: 50%; transform: translateX(-50%); }
+    .stick-dir.left  { left: 7px; top: 50%; transform: translateY(-50%); }
+    .stick-dir.right { right: 7px; top: 50%; transform: translateY(-50%); }
     .stick-dir.lit   { color: var(--gold); transform: translateX(-50%) scale(1.22); }
     .stick-dir.left.lit, .stick-dir.right.lit { color: var(--gold); transform: translateY(-50%) scale(1.22); }
 
@@ -226,8 +226,8 @@
       margin-top: -22%;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, rgba(244, 235, 212, 0.94) 0%, rgba(212, 192, 148, 0.88) 100%);
-      border: 3px solid var(--bero-ai);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      border: 2.5px solid var(--bero-ai);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
       pointer-events: none;
       will-change: transform;
     }
@@ -237,14 +237,14 @@
       border-color: var(--shu);
     }
 
-    /* Bottom-Right Action Pad (Large Attack / Hold-Iaido Button) */
+    /* Bottom-Right Action Pad (Compact Jump Assist + Main Attack/Hold-Iaido Button) */
     #action-pad {
       position: absolute;
-      right: clamp(18px, 3vw, 36px);
-      bottom: clamp(18px, 3.6vh, 32px);
+      right: clamp(10px, 1.8vw, 20px);
+      bottom: clamp(10px, 2vh, 16px);
       display: flex;
       align-items: flex-end;
-      gap: clamp(10px, 1.8vw, 18px);
+      gap: clamp(8px, 1.4vw, 14px);
       pointer-events: none;
       z-index: 18;
     }
@@ -261,15 +261,23 @@
       font-family: inherit;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
     }
     .act-btn:active, .act-btn.pressed { transform: scale(0.92); }
 
+    #btn-jump {
+      width: clamp(54px, 8.6vw, 74px);
+      height: clamp(54px, 8.6vw, 74px);
+      background: radial-gradient(circle at 35% 30%, rgba(45, 107, 77, 0.92) 0%, rgba(22, 61, 43, 0.94) 100%);
+      border: 2.5px solid var(--washi);
+    }
+    #btn-jump .btn-main-text { font-size: clamp(15px, 2.2vw, 22px); }
+
     #btn-attack {
-      width: clamp(92px, 15vw, 132px);
-      height: clamp(92px, 15vw, 132px);
+      width: clamp(76px, 12.2vw, 104px);
+      height: clamp(76px, 12.2vw, 104px);
       background: radial-gradient(circle at 35% 30%, #235287 0%, #0f2744 100%);
-      border: 4px solid var(--gold);
+      border: 3.5px solid var(--gold);
     }
 
     #btn-attack.ready {
@@ -478,6 +486,10 @@
         </div>
 
         <div id="action-pad">
+          <button id="btn-jump" class="act-btn" aria-label="二段ジャンプ">
+            <span class="btn-main-text">跳</span>
+            <span class="btn-sub-text">2段跳</span>
+          </button>
           <button id="btn-attack" class="act-btn" aria-label="斬撃と居合い">
             <span class="btn-main-text">斬</span>
             <span id="btn-charge-text" class="btn-sub-text">長押し居合い</span>
@@ -999,6 +1011,7 @@
         dirUp: document.getElementById('dir-up'),
         dirLeft: document.getElementById('dir-left'),
         dirRight: document.getElementById('dir-right'),
+        jumpBtn: document.getElementById('btn-jump'),
         attackBtn: document.getElementById('btn-attack'),
         chargeText: document.getElementById('btn-charge-text'),
         titleOverlay: document.getElementById('overlay-title'),
@@ -1053,8 +1066,10 @@
           h: 96,
           facing: 1,
           onGround: false,
+          jumpsLeft: 2,
           coyote: 0,
           jumpBuf: 0,
+          doubleJumpFx: 0,
           safeX: 160,
           safeY: 510,
           lives: 3,
@@ -1095,8 +1110,10 @@
       let stickMouseDown = false;
       let stickOriginX = 0;
       let stickOriginY = 0;
+      let stickLastY = 0;
       let stickWasUp = false;
-      const STICK_MAX_R = 56;
+      let stickFlickCd = 0;
+      const STICK_MAX_R = 38;
 
       function updateStickVisual(dx, dy, active) {
         ui.stickBase.classList.toggle('active', active);
@@ -1107,8 +1124,8 @@
         const ky = active ? Math.sin(ang) * clamped : 0;
         ui.stickKnob.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0)`;
 
-        const litL = touchState.axisX < -0.22 || !!keys.ArrowLeft || !!keys.KeyA;
-        const litR = touchState.axisX > 0.22 || !!keys.ArrowRight || !!keys.KeyD;
+        const litL = touchState.axisX < -0.20 || !!keys.ArrowLeft || !!keys.KeyA;
+        const litR = touchState.axisX > 0.20 || !!keys.ArrowRight || !!keys.KeyD;
         const litU = touchState.jumpUp || !!keys.Space || !!keys.ArrowUp || !!keys.KeyW;
         ui.dirLeft.classList.toggle('lit', litL);
         ui.dirRight.classList.toggle('lit', litR);
@@ -1120,15 +1137,14 @@
         const baseRect = ui.stickBase.getBoundingClientRect();
         const cx = baseRect.left + baseRect.width * 0.5;
         const cy = baseRect.top + baseRect.height * 0.5;
-        // If user touches inside or near the visible stick circle, use its center;
-        // if they touch elsewhere in the left zone, center dynamically around their thumb!
-        if (Math.hypot(clientX - cx, clientY - cy) <= baseRect.width * 0.72) {
+        if (Math.hypot(clientX - cx, clientY - cy) <= baseRect.width * 0.85) {
           stickOriginX = cx;
           stickOriginY = cy;
         } else {
           stickOriginX = clientX;
           stickOriginY = clientY;
         }
+        stickLastY = clientY;
         stickWasUp = false;
         moveStick(clientX, clientY);
       }
@@ -1136,26 +1152,32 @@
       function moveStick(clientX, clientY) {
         const dx = clientX - stickOriginX;
         const dy = clientY - stickOriginY;
-        const deadX = 12;
+        const vyFlick = clientY - stickLastY;
+        stickLastY = clientY;
+        const deadX = 8;
 
-        // Smooth analog horizontal movement (-1 .. +1)
+        // Smooth responsive analog horizontal movement (-1 .. +1)
         if (Math.abs(dx) < deadX) {
           touchState.axisX = 0;
         } else {
           const raw = (Math.abs(dx) - deadX) / (STICK_MAX_R - deadX);
-          touchState.axisX = Math.sign(dx) * Math.min(1, Math.max(0.45, raw));
+          touchState.axisX = Math.sign(dx) * Math.min(1, Math.max(0.55, raw));
         }
 
-        // Intuitive Up / Diagonal-Up Jump!
-        // Pushing upward (dy < -24) triggers jump cleanly even while running diagonally left/right!
-        const isUpNow = dy < -24 && (-dy > Math.abs(dx) * 0.42);
+        // Super-responsive Up / Diagonal-Up Jump + Air Double-Jump!
+        const isUpNow = dy < -15 && (-dy > Math.abs(dx) * 0.22);
         touchState.jumpUp = isUpNow;
 
-        if (isUpNow && !stickWasUp && state.mode === 'playing' && state.player) {
-          state.player.jumpBuf = 0.16;
+        const nowMs = performance.now();
+        // Trigger jump on entering upper zone OR quick upward flick in mid-air for double jump!
+        const flickedUp = vyFlick < -11 && dy < -10 && (nowMs - stickFlickCd > 190);
+        if ((isUpNow && !stickWasUp) || flickedUp) {
+          if (state.mode === 'playing' && state.player) {
+            state.player.jumpBuf = 0.16;
+            stickFlickCd = nowMs;
+          }
         } else if (!isUpNow && stickWasUp && state.player && state.player.vy < -280) {
-          // Returning thumb from up early trims jump height naturally
-          state.player.vy *= 0.65;
+          state.player.vy *= 0.68;
         }
         stickWasUp = isUpNow;
         updateStickVisual(dx, dy, true);
@@ -1219,15 +1241,24 @@
         }
       });
 
-      function pressJumpKey() {
+      function pressJumpKey(e) {
+        if (e) e.preventDefault();
         if (state.mode !== 'playing' || !state.player) return;
+        audio.init();
         state.player.jumpBuf = 0.16;
+        if (ui.jumpBtn) ui.jumpBtn.classList.add('pressed');
       }
-      function releaseJumpKey() {
+      function releaseJumpKey(e) {
+        if (e) e.preventDefault();
+        if (ui.jumpBtn) ui.jumpBtn.classList.remove('pressed');
         if (state.player && state.player.vy < -280) {
-          state.player.vy *= 0.62;
+          state.player.vy *= 0.65;
         }
       }
+      ui.jumpBtn.addEventListener('touchstart', pressJumpKey, { passive: false });
+      ui.jumpBtn.addEventListener('touchend', releaseJumpKey, { passive: false });
+      ui.jumpBtn.addEventListener('touchcancel', releaseJumpKey);
+      ui.jumpBtn.addEventListener('mousedown', pressJumpKey);
 
       // Attack / Hold-Iaido Button
       function pressAttack(e) {
@@ -1343,7 +1374,7 @@
         ui.hi.textContent = String(highScore).padStart(7, '0');
         if (p) {
           ui.lives.textContent = p.lives > 0 ? '笠'.repeat(Math.min(5, p.lives)) : '—';
-          const names = ['素手【危険】', '一刀', '二刀流', '薙刀'];
+          const names = ['背水の陣【花和尚】', '一刀', '二刀流', '薙刀'];
           ui.weapon.textContent = names[p.weaponLv];
           ui.weapon.className = p.weaponLv === 0 ? 'danger' : 'gold';
           ui.bombCount.textContent = '残 ' + p.bombs;
@@ -1570,7 +1601,7 @@
           // Lose 1 tier of equipment! (Naginata -> Dual -> Katana -> Unarmed!)
           p.weaponLv--;
           audio.se('armorBreak');
-          const msg = p.weaponLv === 0 ? '武装喪失・素手!!' : (p.weaponLv === 1 ? '一刀へ低下!' : '二刀流へ低下!');
+          const msg = p.weaponLv === 0 ? '武装喪失・花和尚の構え!!' : (p.weaponLv === 1 ? '一刀へ低下!' : '二刀流へ低下!');
           addFloatText(p.x, p.y - 68, msg, '#ff6855');
           // Dramatic flying hat/weapon debris
           spawnBurst(p.x, p.y - 30, '#e6b842', 12);
@@ -1752,16 +1783,30 @@
           if (Math.abs(p.vx) < 8) p.vx = 0;
         }
 
-        // Jump with generous coyote time & input buffer for smooth thumb-stick play
+        // Mario-style Double Jump (Ground jump + 1 crisp mid-air jump!)
         if (p.coyote > 0) p.coyote -= dt;
         if (p.jumpBuf > 0) p.jumpBuf -= dt;
-        if (p.jumpBuf > 0 && p.coyote > 0) {
-          p.vy = -765;
-          p.onGround = false;
-          p.coyote = 0;
-          p.jumpBuf = 0;
-          audio.se('jump');
-          spawnBurst(p.x, p.y + p.h * 0.5, '#f4ebd4', 6);
+        if (p.doubleJumpFx > 0) p.doubleJumpFx -= dt;
+        if (p.jumpBuf > 0) {
+          if (p.coyote > 0) {
+            // 1st Jump (from ground / coyote window)
+            p.vy = -760;
+            p.onGround = false;
+            p.coyote = 0;
+            p.jumpsLeft = 1;
+            p.jumpBuf = 0;
+            audio.se('jump');
+            spawnBurst(p.x, p.y + p.h * 0.5, '#f4ebd4', 7);
+          } else if (p.jumpsLeft > 0) {
+            // 2nd Jump (Mid-air Double Jump!)
+            p.vy = -705;
+            p.jumpsLeft--;
+            p.jumpBuf = 0;
+            p.doubleJumpFx = 0.28;
+            audio.se('jump');
+            audio.shamisen(784, 0.12, null, 0.16, audio.seGain);
+            spawnBurst(p.x, p.y + p.h * 0.45, '#ffe599', 12);
+          }
         }
 
         // Horizontal step + solid side wall collision
@@ -1795,6 +1840,7 @@
               p.y = s.y - p.h * 0.5;
               p.vy = 0;
               p.onGround = true;
+              p.jumpsLeft = 2;
               p.coyote = 0.14;
               // Record safe ground checkpoint away from edges
               if (p.x > s.x + 48 && p.x < s.x + s.w - 48) {
@@ -2666,13 +2712,24 @@
           else key = 'player_lv1';
         }
 
-        // Slight energetic bob when running
+        // Slight energetic bob when running + mid-air spin burst on double jump!
         const bobY = (p.onGround && Math.abs(p.vx) > 35) ? -Math.abs(Math.sin(p.runCycle)) * 7 : 0;
         ctx.translate(0, bobY);
+        if (p.doubleJumpFx > 0) {
+          // Expanding golden ukiyo-e cloud ring under feet on 2nd jump!
+          ctx.save();
+          ctx.strokeStyle = `rgba(244, 235, 212, ${p.doubleJumpFx * 3.2})`;
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.ellipse(0, 44, 48 + (0.28 - p.doubleJumpFx) * 90, 14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          ctx.rotate(p.facing * (1 - p.doubleJumpFx / 0.28) * Math.PI * 2);
+        }
         ctx.scale(p.facing, 1);
 
         const im = IMG[key];
-        const drawH = p.weaponLv === 3 ? 132 : (p.weaponLv === 2 ? 122 : 114);
+        const drawH = p.weaponLv === 3 ? 132 : (p.weaponLv === 0 ? 128 : (p.weaponLv === 2 ? 122 : 114));
         if (im && im.complete && im.naturalWidth) {
           const drawW = drawH * (im.naturalWidth / im.naturalHeight);
           ctx.drawImage(im, -drawW * 0.5, -drawH * 0.52, drawW, drawH);
