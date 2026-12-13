@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>富嶽妖魔斬 — 富嶽三十六景×魔界村風浮世絵アクション</title>
+  <title>富嶽妖魔斬 — 侍・忍者変化＆縦地形 浮世絵アクション</title>
   <style>
     :root {
       --bero-ai: #142b47;
@@ -14,6 +14,7 @@
       --washi-dim: #d8caa8;
       --shu: #c23023;
       --gold: #e6b842;
+      --ninja: #6ed4ff;
       --ink: #121014;
     }
 
@@ -111,6 +112,7 @@
     }
 
     .hud-stat span.gold { color: var(--gold); }
+    .hud-stat span.ninja { color: var(--ninja); text-shadow: 0 0 8px rgba(110, 212, 255, 0.55); }
     .hud-stat span.danger {
       color: #ff6655;
       animation: blinkDanger 0.55s steps(2) infinite;
@@ -136,7 +138,7 @@
     .hud-btn:active { transform: scale(0.94); }
     .hud-btn.muted { background: rgba(90, 28, 28, 0.9); color: #f0b0a8; }
 
-    /* Smartphone Touch Controls: Left Move Buttons / Right Jump + Attack(Hold Iaido) / Top-Right Small Bomb */
+    /* Smartphone Touch Controls */
     #touch-controls {
       position: absolute;
       inset: 0;
@@ -171,7 +173,7 @@
     #btn-bomb .b-main { font-size: clamp(12px, 1.7vw, 16px); line-height: 1.05; }
     #btn-bomb .b-sub { font-size: clamp(9px, 1.15vw, 11px); color: var(--gold); }
 
-    /* Bottom-Left Compact Virtual Thumb Stick (Left/Right Move + Up/Diagonal Double Jump!) */
+    /* Bottom-Left Compact Virtual Thumb Stick (Left/Right Move, Up/Diagonal Jump, Down+Attack Kick) */
     #stick-zone {
       position: absolute;
       left: 0;
@@ -187,8 +189,8 @@
       position: absolute;
       left: clamp(8px, 1.3vw, 16px);
       bottom: clamp(8px, 1.6vh, 14px);
-      width: clamp(84px, 13.2vw, 112px);
-      height: clamp(84px, 13.2vw, 112px);
+      width: clamp(88px, 13.6vw, 116px);
+      height: clamp(88px, 13.6vw, 116px);
       border-radius: 50%;
       background: radial-gradient(circle at center, rgba(20, 43, 71, 0.36) 0%, rgba(10, 24, 41, 0.66) 100%);
       border: 2.5px solid rgba(244, 235, 212, 0.78);
@@ -197,13 +199,11 @@
       transition: border-color 0.12s ease;
     }
 
-    #stick-base.active {
-      border-color: var(--gold);
-    }
+    #stick-base.active { border-color: var(--gold); }
 
     .stick-dir {
       position: absolute;
-      font-size: clamp(10px, 1.45vw, 14px);
+      font-size: clamp(10px, 1.45vw, 13px);
       font-weight: 900;
       color: rgba(244, 235, 212, 0.72);
       text-shadow: 1px 1px 2px #000;
@@ -211,9 +211,10 @@
       transition: color 0.08s ease, transform 0.08s ease;
     }
     .stick-dir.up    { top: 4px; left: 50%; transform: translateX(-50%); }
+    .stick-dir.down  { bottom: 4px; left: 50%; transform: translateX(-50%); }
     .stick-dir.left  { left: 7px; top: 50%; transform: translateY(-50%); }
     .stick-dir.right { right: 7px; top: 50%; transform: translateY(-50%); }
-    .stick-dir.lit   { color: var(--gold); transform: translateX(-50%) scale(1.22); }
+    .stick-dir.up.lit, .stick-dir.down.lit { color: var(--gold); transform: translateX(-50%) scale(1.22); }
     .stick-dir.left.lit, .stick-dir.right.lit { color: var(--gold); transform: translateY(-50%) scale(1.22); }
 
     #stick-knob {
@@ -237,7 +238,7 @@
       border-color: var(--shu);
     }
 
-    /* Bottom-Right Action Pad (Compact Jump Assist + Main Attack/Hold-Iaido Button) */
+    /* Bottom-Right Action Pad (Jump Assist + Main Attack/Hold-Iaido or Shuriken Button) */
     #action-pad {
       position: absolute;
       right: clamp(10px, 1.8vw, 20px);
@@ -271,28 +272,35 @@
       background: radial-gradient(circle at 35% 30%, rgba(45, 107, 77, 0.92) 0%, rgba(22, 61, 43, 0.94) 100%);
       border: 2.5px solid var(--washi);
     }
+    #btn-jump.ninja-mode {
+      background: radial-gradient(circle at 35% 30%, rgba(36, 98, 138, 0.94) 0%, rgba(16, 46, 74, 0.96) 100%);
+      border-color: var(--ninja);
+    }
     #btn-jump .btn-main-text { font-size: clamp(15px, 2.2vw, 22px); }
 
     #btn-attack {
-      width: clamp(76px, 12.2vw, 104px);
-      height: clamp(76px, 12.2vw, 104px);
+      width: clamp(78px, 12.4vw, 106px);
+      height: clamp(78px, 12.4vw, 106px);
       background: radial-gradient(circle at 35% 30%, #235287 0%, #0f2744 100%);
       border: 3.5px solid var(--gold);
     }
-
+    #btn-attack.ninja-mode {
+      background: radial-gradient(circle at 35% 30%, #372863 0%, #171033 100%);
+      border-color: var(--ninja);
+    }
     #btn-attack.ready {
       box-shadow: 0 0 26px rgba(230, 184, 66, 0.95), 0 6px 18px rgba(0, 0, 0, 0.5);
       border-color: #fff6c2;
     }
 
     .btn-main-text {
-      font-size: clamp(18px, 2.9vw, 28px);
+      font-size: clamp(18px, 2.8vw, 26px);
       line-height: 1.05;
       text-shadow: 1px 1px 3px #000;
     }
 
     .btn-sub-text {
-      font-size: clamp(9px, 1.2vw, 11px);
+      font-size: clamp(8.5px, 1.15vw, 11px);
       color: var(--gold);
       margin-top: 2px;
     }
@@ -314,9 +322,9 @@
     .overlay.hidden { display: none; }
 
     .title-card {
-      max-width: 740px;
+      max-width: 760px;
       width: 92%;
-      padding: clamp(14px, 2.8vh, 26px) clamp(16px, 3.2vw, 34px);
+      padding: clamp(14px, 2.6vh, 24px) clamp(16px, 3vw, 32px);
       background: linear-gradient(180deg, rgba(244, 235, 212, 0.97) 0%, rgba(232, 218, 186, 0.97) 100%);
       color: var(--bero-dark);
       border: 4px solid var(--bero-ai);
@@ -339,7 +347,7 @@
     }
 
     .title-main {
-      font-size: clamp(26px, 4.9vw, 50px);
+      font-size: clamp(26px, 4.9vw, 48px);
       font-weight: 900;
       letter-spacing: 0.14em;
       color: var(--bero-ai);
@@ -348,24 +356,24 @@
     }
 
     .title-desc {
-      font-size: clamp(11px, 1.48vw, 14px);
+      font-size: clamp(11px, 1.45vw, 13.8px);
       line-height: 1.62;
       color: #243347;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .controls-summary {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 5px 14px;
-      font-size: clamp(10px, 1.3vw, 12.5px);
+      gap: 4px 14px;
+      font-size: clamp(10px, 1.28vw, 12.2px);
       color: #1c2e45;
       background: rgba(20, 43, 71, 0.08);
       border: 1px solid rgba(20, 43, 71, 0.25);
       padding: 7px 12px;
       border-radius: 4px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .start-btn {
@@ -463,22 +471,23 @@
         </div>
         <div class="hud-right">
           <div class="hud-stat">残機 <span id="hud-lives" class="gold">笠笠笠</span></div>
-          <div class="hud-stat">武具 <span id="hud-weapon" class="gold">一刀</span></div>
+          <div class="hud-stat">姿 <span id="hud-weapon" class="gold">侍（刀・蹴り）</span></div>
           <button id="btn-mute" class="hud-btn" title="音切替 (M)">音: 入</button>
           <button id="btn-pause" class="hud-btn" title="一時停止 (P)">休</button>
         </div>
       </div>
 
-      <!-- Smartphone Multi-touch Layer (Left Thumb Stick: Move+Jump / Right Attack / Top-Right Bomb) -->
+      <!-- Smartphone Multi-touch Layer -->
       <div id="touch-controls">
         <button id="btn-bomb" aria-label="奥義ボム">
           <span class="b-main">奥義</span>
           <span id="btn-bomb-count" class="b-sub">残 3</span>
         </button>
 
-        <div id="stick-zone" aria-label="左手スティック（左右移動・上でジャンプ）">
+        <div id="stick-zone" aria-label="左手スティック（左右移動・上でジャンプ・下で蹴り）">
           <div id="stick-base">
             <span id="dir-up" class="stick-dir up">跳</span>
+            <span id="dir-down" class="stick-dir down">蹴</span>
             <span id="dir-left" class="stick-dir left">←</span>
             <span id="dir-right" class="stick-dir right">→</span>
             <div id="stick-knob"></div>
@@ -486,12 +495,12 @@
         </div>
 
         <div id="action-pad">
-          <button id="btn-jump" class="act-btn" aria-label="二段ジャンプ">
+          <button id="btn-jump" class="act-btn" aria-label="ジャンプ">
             <span class="btn-main-text">跳</span>
-            <span class="btn-sub-text">2段跳</span>
+            <span id="btn-jump-sub" class="btn-sub-text">ジャンプ</span>
           </button>
-          <button id="btn-attack" class="act-btn" aria-label="斬撃と居合い">
-            <span class="btn-main-text">斬</span>
+          <button id="btn-attack" class="act-btn" aria-label="斬撃と居合い・手裏剣">
+            <span id="btn-attack-main" class="btn-main-text">斬</span>
             <span id="btn-charge-text" class="btn-sub-text">長押し居合い</span>
           </button>
         </div>
@@ -500,15 +509,16 @@
       <!-- Title Overlay -->
       <div id="overlay-title" class="overlay">
         <div class="title-card">
-          <div class="title-sub">富嶽三十六景 × 魔界村風 浮世絵アクション</div>
+          <div class="title-sub">富嶽三十六景 × 浮世絵アクション 第二版</div>
           <h1 class="title-main">富嶽妖魔斬</h1>
           <p class="title-desc">
-            編笠の旅人となり、北斎の岩場・赤富士の山道・黒富士の雪斜面を駆け抜けろ！<br />
-            巻物で <strong>一刀 → 二刀流 → 薙刀</strong> へ進化！ 被弾すると装備が剥がれ、<strong>素手</strong>で被弾すると残機減の真剣勝負！
+            <strong>侍</strong>は刀の近接斬撃（連打で <strong>刀→刀→蹴り</strong>／下＋攻撃で蹴り）と長押し<strong>居合い</strong>で斬り拓け！<br />
+            巻物で <strong>侍 ⇄ 忍者</strong> に煙変化！忍者は<strong>手裏剣＆二段ジャンプ</strong>で岩場・赤富士の斜面・江戸城の屋根を駆け上がる！<br />
+            被弾で <strong>忍者 → 侍 → 素手</strong> へ低下、素手で被弾すると残機減。落下ダメージなし！
           </p>
           <div class="controls-summary">
-            <span><strong>スマホ：</strong>左スティックで左右移動＆上(斜め上)でジャンプ ／ 右下「斬(長押し居合い)」／ 右上「奥義」</span>
-            <span><strong>PC：</strong>←→・AD移動 ／ Space・↑・Wジャンプ ／ Z攻撃(長押し居合い) ／ X奥義</span>
+            <span><strong>スマホ：</strong>左スティック（左右・上で跳・下＋斬で蹴り）／ 右下「斬」（長押し居合い・忍者時は手裏剣）／ 右上「奥義」</span>
+            <span><strong>PC：</strong>←→/AD移動 ／ Space・↑・Wジャンプ ／ ↓/S＋Z蹴り ／ Z攻撃（長押し居合い） ／ X奥義</span>
           </div>
           <button id="btn-start" class="start-btn">出陣する</button>
         </div>
@@ -537,7 +547,7 @@
       const W = 1280;
       const H = 720;
       const HUD_H = 52;
-      const GRAVITY = 1860;
+      const GRAVITY = 1820;
       const HI_KEY = 'fugaku_action_highscore_v2';
 
       const ASSET_PATHS = {
@@ -555,11 +565,14 @@
         tile_s3: 'assets/tile_stage3_snow.png',
         player_lv0: 'assets/player_lv0_unarmed.png',
         player_lv1: 'assets/player_lv1_katana.png',
-        player_lv2: 'assets/player_lv2_dual.png',
-        player_lv3: 'assets/player_lv3_naginata.png',
         player_run: 'assets/player_run.png',
         player_jump: 'assets/player_jump.png',
         player_attack: 'assets/player_attack.png',
+        player_kick: 'assets/player_kick.png',
+        player_ninja_idle: 'assets/player_ninja_idle.png',
+        player_ninja_run: 'assets/player_ninja_run.png',
+        player_ninja_throw: 'assets/player_ninja_throw.png',
+        player_ninja_jump: 'assets/player_ninja_jump.png',
         enemy_chouchin: 'assets/enemy_chouchin.png',
         enemy_kappa: 'assets/enemy_kappa.png',
         enemy_nekomata: 'assets/enemy_nekomata.png',
@@ -571,8 +584,14 @@
         boss2_hinotori: 'assets/boss2_hinotori.png',
         boss3_gashadokuro: 'assets/boss3_gashadokuro.png',
         item_power: 'assets/item_power.png',
+        item_ninja: 'assets/item_ninja_scroll.png',
         item_bomb: 'assets/item_bomb.png',
-        item_1up: 'assets/item_1up.png'
+        item_1up: 'assets/item_1up.png',
+        prop_boulder: 'assets/prop_boulder.png',
+        prop_shuriken: 'assets/prop_shuriken.png',
+        castle_roof: 'assets/castle_roof.png',
+        castle_turret: 'assets/castle_turret.png',
+        castle_stairs: 'assets/castle_stairs.png'
       };
 
       const IMG = {};
@@ -612,14 +631,14 @@
           this.master.gain.value = this.muted ? 0 : 0.56;
           this.master.connect(this.ctx.destination);
           this.bgmGain = this.ctx.createGain();
-          this.bgmGain.gain.value = 0.34;
+          this.bgmGain.gain.value = 0.32;
           this.bgmGain.connect(this.master);
           this.seGain = this.ctx.createGain();
-          this.seGain.gain.value = 0.76;
+          this.seGain.gain.value = 0.78;
           this.seGain.connect(this.master);
 
           const sr = this.ctx.sampleRate;
-          this.noiseBuf = this.ctx.createBuffer(1, sr * 0.5, sr);
+          this.noiseBuf = this.ctx.createBuffer(1, sr * 0.6, sr);
           const d = this.noiseBuf.getChannelData(0);
           for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         }
@@ -687,15 +706,35 @@
           const t = this.ctx.currentTime;
           switch (kind) {
             case 'jump':
-              this.taiko(210, 420, 0.12, t, 0.26);
+              this.taiko(210, 420, 0.12, t, 0.25);
+              break;
+            case 'doubleJump':
+              this.noise(0.11, 2400, 900, 0.22, t);
+              this.shamisen(880, 0.12, t, 0.18, this.seGain);
               break;
             case 'slash':
-              this.noise(0.09, 3600, 780, 0.25, t);
-              this.shamisen(622, 0.07, t, 0.12, this.seGain);
+              // Crisp steel katana cut!
+              this.noise(0.11, 4800, 900, 0.34, t);
+              this.shamisen(740, 0.08, t, 0.14, this.seGain);
+              break;
+            case 'kick':
+              // Heavy martial-arts kick impact + air snap!
+              this.taiko(195, 58, 0.16, t, 0.56);
+              this.noise(0.08, 1800, 320, 0.30, t);
+              break;
+            case 'shuriken':
+              this.noise(0.06, 5600, 1800, 0.22, t, 'highpass');
+              this.shamisen(1318, 0.05, t, 0.10, this.seGain);
+              break;
+            case 'transform':
+              // Classic Edo smoke-poof "Doron!" transformation!
+              this.taiko(175, 60, 0.24, t, 0.52);
+              this.noise(0.28, 1400, 260, 0.46, t, 'lowpass');
+              [587, 880, 1174].forEach((hz, i) => this.shamisen(hz, 0.16, t + i * 0.045, 0.24, this.seGain));
               break;
             case 'iaido':
               this.taiko(180, 45, 0.38, t, 0.72);
-              this.noise(0.32, 4600, 380, 0.44, t);
+              this.noise(0.32, 4800, 380, 0.48, t);
               this.shamisen(880, 0.24, t, 0.24, this.seGain);
               this.shamisen(1174, 0.26, t + 0.04, 0.22, this.seGain);
               break;
@@ -711,7 +750,6 @@
               this.noise(0.15, 1600, 200, 0.30, t, 'lowpass');
               break;
             case 'armorBreak':
-              // Iconic Makaimura armor-break clatter!
               this.noise(0.24, 2400, 320, 0.50, t);
               this.taiko(160, 42, 0.30, t, 0.62);
               this.shamisen(311, 0.16, t + 0.04, 0.28, this.seGain);
@@ -724,6 +762,10 @@
             case 'slam':
               this.taiko(130, 30, 0.48, t, 0.80);
               this.noise(0.32, 1200, 100, 0.48, t, 'lowpass');
+              break;
+            case 'rock':
+              this.taiko(108, 36, 0.28, t, 0.50);
+              this.noise(0.18, 800, 140, 0.32, t, 'lowpass');
               break;
             case 'bomb':
               this.taiko(140, 32, 0.65, t, 0.85);
@@ -771,7 +813,7 @@
             'D5', 'Eb5', 'G5', 'A5', 'G5', 'Eb5', 'D5', 'C5',
             'Bb4', 'A4', 'G4', 'Eb4', 'D4', 'A4', 'D5', 0
           ];
-          const bpm = mode === 'boss' ? 148 : 130;
+          const bpm = mode === 'boss' ? 148 : 132;
           const stepSec = (60 / bpm) / 4;
           this.bgmTimer = setInterval(() => {
             if (!this.ctx || this.bgmMode !== mode) return;
@@ -799,194 +841,248 @@
       const audio = new WaAudio();
 
       // =====================================================
-      // 3. HAND-CRAFTED 3-STAGE PLATFORMER LEVELS & BOSS ARENAS
+      // 3. VERTICAL-EXPANDING 3 STAGES (Waves / Mountain Slopes + Falling Rocks / Edo Castle)
       // =====================================================
-      // Ground Y defaults around 580..620; higher steps ~500; floating platforms ~360..460
-      // Arena is always the final 1280px [arenaX .. arenaX + 1280]
       const STAGES = [
+        // -----------------------------------------------------
+        // STAGE 1: 神奈川沖浪裏 — 岩場と波の足場を登り降り
+        // -----------------------------------------------------
         {
           id: 1,
           badge: '第一景 神奈川沖浪裏',
           title: '第一景：神奈川沖浪裏',
-          subtitle: '岩場と波しぶきの足場を渡り、海の大蛸を討て',
+          subtitle: '岩場と揺れる波の足場を登り降りし、海の大蛸を討て',
           bg: ['bg1_far', 'bg1_mid', 'bg1_near'],
           tile: 'tile_s1',
-          platColor: '#29486b',
+          platColor: '#234a73',
           platTrim: '#f4ebd4',
           weather: 'spray',
-          arenaX: 3400,
-          worldW: 4680,
-          // Solid ground segments (gaps between them are hazardous water pits!)
+          worldW: 4920,
+          worldH: 1440,
+          pitY: 1420,
+          startX: 150,
+          startY: 1050,
+          arenaX: 3640,
+          arenaY: 440,
           solids: [
-            { x: 0,    y: 590, w: 920,  h: 150 },
-            { x: 920,  y: 530, w: 460,  h: 210 }, // raised rock step
-            // Pit 1: 1380..1530 (150px easy jump!)
-            { x: 1530, y: 585, w: 580,  h: 155 },
-            // Pit 2: 2110..2680 (wave chasm crossed via floating wooden pier islands!)
-            { x: 2680, y: 560, w: 520,  h: 180 },
-            // Pit 3: 3200..3340 (final leap to boss arena)
-            { x: 3340, y: 590, w: 1400, h: 150 }  // Boss Arena floor
+            { x: 0,    y: 1120, w: 680,  h: 340 }, // Coastal shore start
+            { x: 680,  y: 1010, w: 320,  h: 450 }, // Stepped rock shelf
+            { x: 1240, y: 810,  w: 470,  h: 650 }, // High coastal cliff!
+            // Wave chasm 1710..2250 -> descend across animated wave crests!
+            { x: 2250, y: 1120, w: 430,  h: 340 }, // Low wave-trough reef island
+            // Rising wave surge 2680..3160 -> ascend back up!
+            { x: 3160, y: 820,  w: 380,  h: 640 }, // High sea stack overlook
+            { x: 3560, y: 1040, w: 1420, h: 420 }  // Boss Arena coastal rock floor (screen y=600 at arenaY=440)
           ],
-          // One-way floating islands (jump through from below!)
+          slopes: [
+            { x1: 360, y1: 1120, x2: 680, y2: 1010, thickness: 340, style: 'rock' }
+          ],
           platforms: [
-            { x: 640,  y: 440, w: 220, h: 28 },
-            { x: 1280, y: 405, w: 230, h: 28 },
-            { x: 1750, y: 445, w: 240, h: 28 },
-            { x: 2170, y: 490, w: 190, h: 28 }, // Crossing pit 2!
-            { x: 2430, y: 430, w: 190, h: 28 },
-            { x: 2860, y: 410, w: 230, h: 28 },
-            // Boss Arena tactical avoidance platforms
-            { x: 3560, y: 445, w: 210, h: 26 },
-            { x: 3940, y: 425, w: 210, h: 26 }
+            // Climbable rock & animated surging wave platforms!
+            { x: 730,  y: 880,  w: 220, h: 28, kind: 'rock' },
+            { x: 1020, y: 925,  w: 200, h: 30, kind: 'wave', amp: 16, freq: 2.4, phase: 0.0 },
+            // Upper scenic cliff ledges (high altitude vertical exploration!)
+            { x: 1360, y: 685,  w: 220, h: 28, kind: 'rock' },
+            { x: 1610, y: 560,  w: 250, h: 28, kind: 'rock' },
+            // Descending wave platforms into Great Wave trough
+            { x: 1760, y: 865,  w: 200, h: 30, kind: 'wave', amp: 18, freq: 2.2, phase: 1.0 },
+            { x: 2010, y: 985,  w: 210, h: 30, kind: 'wave', amp: 18, freq: 2.0, phase: 2.3 },
+            // Ascending wave platforms up to sea stack
+            { x: 2700, y: 1015, w: 200, h: 30, kind: 'wave', amp: 18, freq: 2.5, phase: 0.6 },
+            { x: 2940, y: 905,  w: 200, h: 30, kind: 'wave', amp: 16, freq: 2.3, phase: 2.0 },
+            { x: 3250, y: 695,  w: 210, h: 28, kind: 'rock' },
+            // Boss Arena wave piers
+            { x: 3780, y: 895,  w: 210, h: 28, kind: 'wave', amp: 8,  freq: 2.1, phase: 0.0 },
+            { x: 4160, y: 865,  w: 210, h: 28, kind: 'wave', amp: 8,  freq: 2.1, phase: 1.8 }
           ],
+          decor: [],
+          rockSpawners: [],
           items: [
-            { x: 750,  y: 396, kind: 'power' },
-            { x: 1870, y: 400, kind: 'power' },
-            { x: 2525, y: 386, kind: 'bomb' },
-            { x: 2975, y: 366, kind: 'power' }
+            { x: 840,  y: 836,  kind: 'ninja' }, // Early Ninja Scroll!
+            { x: 1735, y: 516,  kind: '1up' },   // High cliff reward!
+            { x: 2115, y: 920,  kind: 'bomb' },
+            { x: 3355, y: 650,  kind: 'power' }  // Samurai Scroll before boss (choose Samurai or keep Ninja!)
           ],
           enemies: [
-            { type: 'kappa',      x: 560,  y: 530 },
-            { type: 'chouchin',   x: 820,  y: 360 },
-            { type: 'tanuki',     x: 1120, y: 470 },
-            { type: 'kappa',      x: 1260, y: 470 },
-            { type: 'rokurokubi', x: 1620, y: 340 },
-            { type: 'kappa',      x: 1820, y: 525 },
-            { type: 'tanuki',     x: 1980, y: 525 },
-            { type: 'chouchin',   x: 2280, y: 350 },
-            { type: 'tengu',      x: 2580, y: 210 },
-            { type: 'kappa',      x: 2840, y: 500 },
-            { type: 'tanuki',     x: 3040, y: 500 },
-            { type: 'rokurokubi', x: 3160, y: 310 }
+            { type: 'kappa',      x: 520,  y: 1040 },
+            { type: 'tanuki',     x: 860,  y: 960  },
+            { type: 'chouchin',   x: 1120, y: 780  },
+            { type: 'kappa',      x: 1420, y: 760  },
+            { type: 'tanuki',     x: 1580, y: 760  },
+            { type: 'tengu',      x: 1880, y: 540  },
+            { type: 'rokurokubi', x: 2090, y: 800  },
+            { type: 'kappa',      x: 2400, y: 1070 },
+            { type: 'tanuki',     x: 2560, y: 1070 },
+            { type: 'chouchin',   x: 2820, y: 860  },
+            { type: 'kappa',      x: 3310, y: 770  },
+            { type: 'rokurokubi', x: 3440, y: 620  }
           ],
-          boss: { key: 'boss1_ootako', name: '大妖・大蛸', hp: 420, score: 12000, w: 360, h: 360 }
+          boss: { key: 'boss1_ootako', name: '大妖・大蛸', hp: 430, score: 12000, w: 360, h: 360 }
         },
+
+        // -----------------------------------------------------
+        // STAGE 2: 凱風快晴 — 赤富士の山道を駆け上がる（斜面・崖・落石）
+        // -----------------------------------------------------
         {
           id: 2,
           badge: '第二景 凱風快晴',
           title: '第二景：凱風快晴（赤富士）',
-          subtitle: '険しき赤富士の山道を登り、紅蓮の火の鳥を撃ち落とせ',
+          subtitle: '落石かわし赤富士の斜面と崖を駆け上がり、火の鳥を討て',
           bg: ['bg2_far', 'bg2_mid', 'bg2_near'],
           tile: 'tile_s2',
           platColor: '#5c3824',
           platTrim: '#88b36d',
           weather: 'petals',
-          arenaX: 3550,
-          worldW: 4830,
+          worldW: 5120,
+          worldH: 1520,
+          pitY: 1500,
+          startX: 150,
+          startY: 1240,
+          arenaX: 3840,
+          arenaY: 60,
           solids: [
-            { x: 0,    y: 595, w: 740,  h: 145 },
-            { x: 740,  y: 540, w: 440,  h: 200 },
-            { x: 1180, y: 485, w: 420,  h: 255 }, // ascending mountain steps
-            // Valley Pit 1: 1600..1770
-            { x: 1770, y: 560, w: 620,  h: 180 },
-            // Valley Pit 2: 2390..2860 (pine branch bridges!)
-            { x: 2860, y: 520, w: 500,  h: 220 },
-            // Valley Pit 3: 3360..3500
-            { x: 3500, y: 585, w: 1400, h: 155 }  // Boss Arena floor
+            { x: 0,    y: 1320, w: 560,  h: 240 }, // Foothills start
+            { x: 1100, y: 1130, w: 390,  h: 430 }, // Mid-trail shelf
+            // Mountain ravine 1490..1660
+            { x: 1660, y: 1100, w: 310,  h: 460 }, // Second base camp
+            { x: 2540, y: 880,  w: 390,  h: 680 }, // High crag shelf
+            // Steep chasm 2930..3340 (pine ledges climbing up!)
+            { x: 3340, y: 760,  w: 240,  h: 800 }, // Ridge ledge
+            { x: 3810, y: 650,  w: 1360, h: 900 }  // Red Fuji Summit Boss Arena (screen y=590 at arenaY=60)
+          ],
+          slopes: [
+            { x1: 540,  y1: 1320, x2: 1120, y2: 1130, thickness: 380, style: 'mountain' },
+            { x1: 1950, y1: 1100, x2: 2560, y2: 880,  thickness: 640, style: 'mountain' },
+            { x1: 3560, y1: 760,  x2: 3830, y2: 650,  thickness: 870, style: 'mountain' }
           ],
           platforms: [
-            { x: 480,  y: 445, w: 200, h: 26 },
-            { x: 960,  y: 390, w: 210, h: 26 },
-            { x: 1560, y: 380, w: 200, h: 26 },
-            { x: 1960, y: 420, w: 240, h: 26 },
-            { x: 2450, y: 465, w: 185, h: 26 },
-            { x: 2670, y: 410, w: 185, h: 26 },
-            { x: 3020, y: 380, w: 220, h: 26 },
-            // Boss Arena pine branch ledges
-            { x: 3720, y: 435, w: 210, h: 26 },
-            { x: 4240, y: 435, w: 210, h: 26 }
+            { x: 640,  y: 1120, w: 190, h: 26, kind: 'wood' },
+            { x: 1150, y: 1005, w: 220, h: 26, kind: 'wood' },
+            { x: 1490, y: 970,  w: 185, h: 26, kind: 'wood' },
+            { x: 2150, y: 845,  w: 210, h: 26, kind: 'wood' }, // Overhang shelter from rocks!
+            { x: 2960, y: 780,  w: 185, h: 26, kind: 'wood' },
+            { x: 3165, y: 685,  w: 185, h: 26, kind: 'wood' },
+            // Summit Boss Arena pine branches
+            { x: 4000, y: 500,  w: 210, h: 26, kind: 'wood' },
+            { x: 4520, y: 500,  w: 210, h: 26, kind: 'wood' }
+          ],
+          decor: [],
+          // Falling volcanic boulders tumbling down Red Fuji's slopes!
+          rockSpawners: [
+            { x: 1090, y: 975,  interval: 3.1, timer: 1.2, dir: -1, speed: 230 },
+            { x: 2520, y: 720,  interval: 2.7, timer: 0.9, dir: -1, speed: 260 },
+            { x: 3780, y: 500,  interval: 3.2, timer: 1.5, dir: -1, speed: 250 }
           ],
           items: [
-            { x: 580,  y: 400, kind: 'power' },
-            { x: 1660, y: 335, kind: '1up' },
-            { x: 2080, y: 376, kind: 'power' },
-            { x: 3130, y: 335, kind: 'bomb' }
+            { x: 1260, y: 960,  kind: 'ninja' },
+            { x: 2255, y: 800,  kind: '1up' },
+            { x: 3255, y: 640,  kind: 'bomb' },
+            { x: 3650, y: 660,  kind: 'power' }
           ],
           enemies: [
-            { type: 'nekomata',   x: 560,  y: 535 },
-            { type: 'tsuchigumo', x: 940,  y: 480 },
-            { type: 'tengu',      x: 1220, y: 210 },
-            { type: 'nekomata',   x: 1420, y: 425 },
-            { type: 'chouchin',   x: 1700, y: 300 },
-            { type: 'tsuchigumo', x: 1960, y: 500 },
-            { type: 'nekomata',   x: 2200, y: 500 },
-            { type: 'rokurokubi', x: 2560, y: 300 },
-            { type: 'tengu',      x: 2820, y: 200 },
-            { type: 'tsuchigumo', x: 3060, y: 460 },
-            { type: 'nekomata',   x: 3260, y: 460 },
-            { type: 'tengu',      x: 3380, y: 210 }
+            { type: 'nekomata',   x: 460,  y: 1260 },
+            { type: 'tsuchigumo', x: 860,  y: 1170 },
+            { type: 'nekomata',   x: 1320, y: 1070 },
+            { type: 'chouchin',   x: 1580, y: 860  },
+            { type: 'tsuchigumo', x: 1810, y: 1040 },
+            { type: 'tengu',      x: 2180, y: 680  },
+            { type: 'nekomata',   x: 2690, y: 820  },
+            { type: 'rokurokubi', x: 2820, y: 680  },
+            { type: 'tengu',      x: 3180, y: 520  },
+            { type: 'tsuchigumo', x: 3450, y: 700  }
           ],
           boss: { key: 'boss2_hinotori', name: '大妖・紅蓮の火の鳥', hp: 520, score: 18000, w: 360, h: 340 }
         },
+
+        // -----------------------------------------------------
+        // STAGE 3: 山下白雨 — 城の中を走る（階段・櫓・屋根の上）
+        // -----------------------------------------------------
         {
           id: 3,
           badge: '第三景 山下白雨',
-          title: '第三景：山下白雨（黒富士）',
-          subtitle: '稲妻裂く雪の斜面を越え、相馬のがしゃどくろを砕け',
+          title: '第三景：山下白雨（黒富士の城）',
+          subtitle: '城の階段・櫓を駆け上がり、雷雨の瓦屋根でがしゃどくろを砕け',
           bg: ['bg3_far', 'bg3_mid', 'bg3_near'],
           tile: 'tile_s3',
-          platColor: '#253142',
-          platTrim: '#eff6fc',
+          platColor: '#263140',
+          platTrim: '#d9e3ee',
           weather: 'rain',
-          arenaX: 3700,
-          worldW: 4980,
+          worldW: 5220,
+          worldH: 1520,
+          pitY: 1500,
+          startX: 140,
+          startY: 1240,
+          arenaX: 3940,
+          arenaY: 60,
           solids: [
-            { x: 0,    y: 600, w: 680,  h: 140 },
-            { x: 680,  y: 550, w: 340,  h: 190 },
-            { x: 1020, y: 500, w: 340,  h: 240 },
-            { x: 1360, y: 455, w: 340,  h: 285 }, // steep snowy slope steps!
-            // Snow crevasse 1: 1700..1870
-            { x: 1870, y: 550, w: 540,  h: 190 },
-            // Snow crevasse 2: 2410..3010 (floating ice/basalt platforms!)
-            { x: 3010, y: 530, w: 510,  h: 210 },
-            // Crevasse 3: 3520..3660
-            { x: 3660, y: 590, w: 1400, h: 150 }  // Final Boss Arena
+            { x: 0,    y: 1320, w: 620,  h: 240, style: 'castle' }, // Castle outer gate courtyard
+            { x: 940,  y: 1140, w: 540,  h: 420, style: 'castle' }, // Castle 2F interior corridor
+            { x: 1760, y: 980,  w: 640,  h: 580, style: 'castle' }, // Multi-story Yagura watchtower base
+            { x: 2660, y: 810,  w: 500,  h: 750, style: 'castle' }, // Inner stone rampart beneath roofs
+            { x: 3910, y: 650,  w: 1360, h: 900, style: 'castle_roof' } // Tenshukaku Rooftop Arena!
+          ],
+          slopes: [
+            { x1: 600,  y1: 1320, x2: 960,  y2: 1140, thickness: 380, style: 'stairs' }, // Grand Castle Stairs 1
+            { x1: 1460, y1: 1140, x2: 1780, y2: 980,  thickness: 560, style: 'stairs' }, // Stairs into Yagura
+            { x1: 2380, y1: 980,  x2: 2680, y2: 810,  thickness: 710, style: 'stairs' }  // Exterior rampart stairs
           ],
           platforms: [
-            { x: 460,  y: 450, w: 200, h: 26 },
-            { x: 1120, y: 365, w: 200, h: 26 },
-            { x: 1700, y: 360, w: 190, h: 26 },
-            { x: 2060, y: 410, w: 220, h: 26 },
-            { x: 2470, y: 470, w: 175, h: 26 },
-            { x: 2720, y: 415, w: 175, h: 26 },
-            { x: 3180, y: 385, w: 210, h: 26 },
-            // Final Boss Arena high ledges for hitting Gashadokuro's skull!
-            { x: 3850, y: 435, w: 220, h: 26 },
-            { x: 4230, y: 395, w: 220, h: 26 }
+            // Castle 2F interior wooden mezzanine
+            { x: 1020, y: 1015, w: 230, h: 26, kind: 'yagura' },
+            // Multi-story Yagura (櫓) interior climb!
+            { x: 1830, y: 855,  w: 270, h: 26, kind: 'yagura' },
+            { x: 2110, y: 730,  w: 280, h: 26, kind: 'yagura' },
+            { x: 1850, y: 605,  w: 270, h: 26, kind: 'yagura' },
+            // Curved Kawara Tiled Castle Roofs (屋根の上を渡る展開!)
+            { x: 2540, y: 680,  w: 290, h: 32, kind: 'roof' },
+            { x: 2880, y: 575,  w: 300, h: 32, kind: 'roof' },
+            { x: 3230, y: 495,  w: 300, h: 32, kind: 'roof' },
+            { x: 3580, y: 575,  w: 290, h: 32, kind: 'roof' },
+            // Tenshukaku Boss Arena high roof ledges
+            { x: 4100, y: 505,  w: 220, h: 28, kind: 'roof' },
+            { x: 4500, y: 465,  w: 220, h: 28, kind: 'roof' }
           ],
+          // Rich Edo Castle architecture backdrop elements in World Space!
+          decor: [
+            { kind: 'hall',   x: 920,  y: 860,  w: 580, h: 280 },
+            { kind: 'yagura', x: 1760, y: 480,  w: 640, h: 500 },
+            { kind: 'turret', x: 1920, y: 260,  w: 320, h: 250 },
+            { kind: 'turret', x: 2760, y: 560,  w: 280, h: 250 },
+            { kind: 'roof_orn', x: 3240, y: 345, w: 280, h: 165 },
+            { kind: 'roof_orn', x: 4460, y: 335, w: 320, h: 185 }
+          ],
+          rockSpawners: [],
           items: [
-            { x: 560,  y: 405, kind: 'power' },
-            { x: 1220, y: 320, kind: 'power' },
-            { x: 2170, y: 365, kind: '1up' },
-            { x: 3285, y: 340, kind: 'bomb' }
+            { x: 1135, y: 970,  kind: 'ninja' },
+            { x: 2250, y: 685,  kind: '1up' },
+            { x: 3030, y: 530,  kind: 'bomb' },
+            { x: 3725, y: 530,  kind: 'power' }
           ],
           enemies: [
-            { type: 'kappa',      x: 520,  y: 540 },
-            { type: 'nekomata',   x: 840,  y: 490 },
-            { type: 'tanuki',     x: 1160, y: 440 },
-            { type: 'tengu',      x: 1450, y: 195 },
-            { type: 'tsuchigumo', x: 1540, y: 395 },
-            { type: 'rokurokubi', x: 1920, y: 320 },
-            { type: 'nekomata',   x: 2120, y: 490 },
-            { type: 'tsuchigumo', x: 2280, y: 490 },
-            { type: 'chouchin',   x: 2580, y: 330 },
-            { type: 'tengu',      x: 2860, y: 195 },
-            { type: 'nekomata',   x: 3160, y: 470 },
-            { type: 'tanuki',     x: 3360, y: 470 },
-            { type: 'rokurokubi', x: 3480, y: 290 }
+            { type: 'kappa',      x: 450,  y: 1260 },
+            { type: 'nekomata',   x: 1180, y: 1080 },
+            { type: 'tanuki',     x: 1360, y: 1080 },
+            { type: 'tsuchigumo', x: 1960, y: 920  },
+            { type: 'chouchin',   x: 2050, y: 710  },
+            { type: 'nekomata',   x: 2240, y: 680  },
+            { type: 'rokurokubi', x: 2690, y: 560  },
+            { type: 'tengu',      x: 3060, y: 420  },
+            { type: 'nekomata',   x: 2920, y: 750  },
+            { type: 'tengu',      x: 3460, y: 380  },
+            { type: 'rokurokubi', x: 3710, y: 460  }
           ],
-          boss: { key: 'boss3_gashadokuro', name: '最終大妖・がしゃどくろ', hp: 660, score: 30000, w: 390, h: 410 }
+          boss: { key: 'boss3_gashadokuro', name: '最終大妖・がしゃどくろ', hp: 650, score: 30000, w: 390, h: 410 }
         }
       ];
 
       const ENEMY_DEFS = {
-        kappa:      { img: 'enemy_kappa',      hp: 26, w: 78, h: 76, spd: 135, score: 400, ai: 'walk' },
-        tanuki:     { img: 'enemy_tanuki',     hp: 34, w: 82, h: 82, spd: 105, score: 550, ai: 'walkShoot', fireCd: 2.1 },
-        tsuchigumo: { img: 'enemy_tsuchigumo', hp: 50, w: 104, h: 82, spd: 92, score: 750, ai: 'walkSpread', fireCd: 2.2 },
-        nekomata:   { img: 'enemy_nekomata',   hp: 30, w: 86, h: 78, spd: 195, score: 550, ai: 'hop' },
-        chouchin:   { img: 'enemy_chouchin',   hp: 22, w: 74, h: 80, spd: 110, score: 350, ai: 'float' },
-        rokurokubi: { img: 'enemy_rokurokubi', hp: 36, w: 80, h: 96, spd: 85,  score: 650, ai: 'floatShoot', fireCd: 2.0 },
-        tengu:      { img: 'enemy_tengu',      hp: 42, w: 94, h: 86, spd: 130, score: 850, ai: 'dive' }
+        kappa:      { img: 'enemy_kappa',      hp: 30, w: 78, h: 76, spd: 135, score: 400, ai: 'walk' },
+        tanuki:     { img: 'enemy_tanuki',     hp: 38, w: 82, h: 82, spd: 105, score: 550, ai: 'walkShoot', fireCd: 2.2 },
+        tsuchigumo: { img: 'enemy_tsuchigumo', hp: 52, w: 104, h: 82, spd: 92, score: 750, ai: 'walkSpread', fireCd: 2.3 },
+        nekomata:   { img: 'enemy_nekomata',   hp: 34, w: 86, h: 78, spd: 195, score: 550, ai: 'hop' },
+        chouchin:   { img: 'enemy_chouchin',   hp: 24, w: 74, h: 80, spd: 110, score: 350, ai: 'float' },
+        rokurokubi: { img: 'enemy_rokurokubi', hp: 38, w: 80, h: 96, spd: 85,  score: 650, ai: 'floatShoot', fireCd: 2.1 },
+        tengu:      { img: 'enemy_tengu',      hp: 44, w: 94, h: 86, spd: 130, score: 850, ai: 'dive' }
       };
 
       // =====================================================
@@ -1009,10 +1105,13 @@
         stickBase: document.getElementById('stick-base'),
         stickKnob: document.getElementById('stick-knob'),
         dirUp: document.getElementById('dir-up'),
+        dirDown: document.getElementById('dir-down'),
         dirLeft: document.getElementById('dir-left'),
         dirRight: document.getElementById('dir-right'),
         jumpBtn: document.getElementById('btn-jump'),
+        jumpSub: document.getElementById('btn-jump-sub'),
         attackBtn: document.getElementById('btn-attack'),
+        attackMain: document.getElementById('btn-attack-main'),
         chargeText: document.getElementById('btn-charge-text'),
         titleOverlay: document.getElementById('overlay-title'),
         endOverlay: document.getElementById('overlay-end'),
@@ -1031,9 +1130,11 @@
         mode: 'title', // title, playing, paused, stageClear, gameover, victory
         stageIdx: 0,
         camX: 0,
+        camY: 0,
         arenaLocked: false,
         score: 0,
         time: 0,
+        hitstop: 0,
         bannerTimer: 0,
         bannerMain: '',
         bannerSub: '',
@@ -1046,11 +1147,14 @@
         player: null,
         pProjectiles: [],
         eProjectiles: [],
-        hazards: [], // tentacles, burning ground flames, giant bone hand slams, shockwaves!
+        hazards: [],
+        boulders: [],
+        rockSpawners: [],
         enemies: [],
         boss: null,
         items: [],
         slashes: [],
+        smokePuffs: [],
         particles: [],
         floatTexts: [],
         weather: []
@@ -1058,37 +1162,40 @@
 
       function createPlayer() {
         return {
-          x: 160,
-          y: 520,
+          x: 150,
+          y: 1050,
           vx: 0,
           vy: 0,
-          w: 52,
-          h: 96,
+          w: 50,
+          h: 94,
           facing: 1,
           onGround: false,
-          jumpsLeft: 2,
+          jumpsLeft: 1,
           coyote: 0,
           jumpBuf: 0,
           doubleJumpFx: 0,
-          safeX: 160,
-          safeY: 510,
+          safeX: 150,
+          safeY: 1050,
           lives: 3,
           bombs: 3,
-          weaponLv: 1, // 0:素手, 1:一刀, 2:二刀流, 3:薙刀
+          form: 1, // 0:素手(Unarmed), 1:侍(Samurai), 2:忍者(Ninja)
           invuln: 1.5,
           attackAnim: 0,
+          attackKind: 'slash1', // slash1 | slash2 | kick | throw | iaido
           attackCd: 0,
+          comboStep: 0,   // 0 -> 1 -> 2 (katana -> katana -> kick!)
+          comboTimer: 0,
           charge: 0,
           charging: false,
           chargeNotified: false,
-          runCycle: 0,
-          naginataAngle: 0
+          transformFx: 0,
+          runCycle: 0
         };
       }
 
       function initWeather() {
         state.weather = [];
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < 44; i++) {
           state.weather.push({
             x: Math.random() * W,
             y: Math.random() * H,
@@ -1101,10 +1208,10 @@
       }
 
       // =====================================================
-      // 5. INPUT HANDLING (Left-Thumb Floating Virtual Stick: Move + Up/Diagonal Jump!)
+      // 5. INPUT HANDLING (Smartphone Left Thumb Stick + PC Keyboard)
       // =====================================================
       const keys = {};
-      const touchState = { axisX: 0, jumpUp: false, attackHeld: false };
+      const touchState = { axisX: 0, jumpUp: false, downHeld: false, attackHeld: false };
 
       let stickTouchId = null;
       let stickMouseDown = false;
@@ -1113,7 +1220,11 @@
       let stickLastY = 0;
       let stickWasUp = false;
       let stickFlickCd = 0;
-      const STICK_MAX_R = 38;
+      const STICK_MAX_R = 40;
+
+      function isHoldingDown() {
+        return !!keys.ArrowDown || !!keys.KeyS || touchState.downHeld;
+      }
 
       function updateStickVisual(dx, dy, active) {
         ui.stickBase.classList.toggle('active', active);
@@ -1127,9 +1238,11 @@
         const litL = touchState.axisX < -0.20 || !!keys.ArrowLeft || !!keys.KeyA;
         const litR = touchState.axisX > 0.20 || !!keys.ArrowRight || !!keys.KeyD;
         const litU = touchState.jumpUp || !!keys.Space || !!keys.ArrowUp || !!keys.KeyW;
+        const litD = isHoldingDown();
         ui.dirLeft.classList.toggle('lit', litL);
         ui.dirRight.classList.toggle('lit', litR);
         ui.dirUp.classList.toggle('lit', litU);
+        ui.dirDown.classList.toggle('lit', litD);
         ui.stickKnob.classList.toggle('jumping', litU);
       }
 
@@ -1156,7 +1269,6 @@
         stickLastY = clientY;
         const deadX = 8;
 
-        // Smooth responsive analog horizontal movement (-1 .. +1)
         if (Math.abs(dx) < deadX) {
           touchState.axisX = 0;
         } else {
@@ -1164,12 +1276,12 @@
           touchState.axisX = Math.sign(dx) * Math.min(1, Math.max(0.55, raw));
         }
 
-        // Super-responsive Up / Diagonal-Up Jump + Air Double-Jump!
         const isUpNow = dy < -15 && (-dy > Math.abs(dx) * 0.22);
+        const isDownNow = dy > 18 && (dy > Math.abs(dx) * 0.48);
         touchState.jumpUp = isUpNow;
+        touchState.downHeld = isDownNow;
 
         const nowMs = performance.now();
-        // Trigger jump on entering upper zone OR quick upward flick in mid-air for double jump!
         const flickedUp = vyFlick < -11 && dy < -10 && (nowMs - stickFlickCd > 190);
         if ((isUpNow && !stickWasUp) || flickedUp) {
           if (state.mode === 'playing' && state.player) {
@@ -1192,6 +1304,7 @@
         stickWasUp = false;
         touchState.axisX = 0;
         touchState.jumpUp = false;
+        touchState.downHeld = false;
         updateStickVisual(0, 0, false);
       }
 
@@ -1211,23 +1324,18 @@
         e.preventDefault();
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
-          if (t.identifier === stickTouchId) {
-            moveStick(t.clientX, t.clientY);
-          }
+          if (t.identifier === stickTouchId) moveStick(t.clientX, t.clientY);
         }
       }, { passive: false });
 
       function onStickTouchEnd(e) {
         for (let i = 0; i < e.changedTouches.length; i++) {
-          if (e.changedTouches[i].identifier === stickTouchId) {
-            endStick();
-          }
+          if (e.changedTouches[i].identifier === stickTouchId) endStick();
         }
       }
       ui.stickZone.addEventListener('touchend', onStickTouchEnd);
       ui.stickZone.addEventListener('touchcancel', onStickTouchEnd);
 
-      // Mouse drag support for testing the left virtual stick on desktop too
       ui.stickZone.addEventListener('mousedown', (e) => {
         if (state.mode !== 'playing') return;
         e.preventDefault();
@@ -1236,9 +1344,7 @@
         beginStick(e.clientX, e.clientY);
       });
       window.addEventListener('mousemove', (e) => {
-        if (stickMouseDown && state.mode === 'playing') {
-          moveStick(e.clientX, e.clientY);
-        }
+        if (stickMouseDown && state.mode === 'playing') moveStick(e.clientX, e.clientY);
       });
 
       function pressJumpKey(e) {
@@ -1260,28 +1366,26 @@
       ui.jumpBtn.addEventListener('touchcancel', releaseJumpKey);
       ui.jumpBtn.addEventListener('mousedown', pressJumpKey);
 
-      // Attack / Hold-Iaido Button
       function pressAttack(e) {
         if (e) e.preventDefault();
         if (state.mode !== 'playing' || !state.player) return;
         audio.init();
         touchState.attackHeld = true;
         ui.attackBtn.classList.add('pressed');
-        performSlashAttack();
+        performPrimaryAttack();
       }
       function releaseAttack(e) {
         if (e) e.preventDefault();
         if (!touchState.attackHeld) return;
         touchState.attackHeld = false;
         ui.attackBtn.classList.remove('pressed');
-        releaseIaido();
+        releaseChargedAttack();
       }
       ui.attackBtn.addEventListener('touchstart', pressAttack, { passive: false });
       ui.attackBtn.addEventListener('touchend', releaseAttack, { passive: false });
       ui.attackBtn.addEventListener('touchcancel', releaseAttack);
       ui.attackBtn.addEventListener('mousedown', pressAttack);
 
-      // Bomb Button (Top-Right)
       function pressBomb(e) {
         if (e) e.preventDefault();
         if (state.mode !== 'playing') return;
@@ -1298,11 +1402,10 @@
         if (touchState.attackHeld) {
           touchState.attackHeld = false;
           ui.attackBtn.classList.remove('pressed');
-          releaseIaido();
+          releaseChargedAttack();
         }
       });
 
-      // PC Keyboard Support: Arrows/WASD move, Space/Up/W jump, Z/J attack(hold Iaido), X/Shift bomb
       window.addEventListener('keydown', (e) => {
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         const wasDown = !!keys[e.code];
@@ -1315,16 +1418,12 @@
         if ((state.mode === 'gameover' || state.mode === 'victory') && e.code === 'Enter') { startGame(); return; }
 
         if (state.mode === 'playing' && !wasDown) {
-          if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-            pressJumpKey();
-          }
+          if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') pressJumpKey();
           if (e.code === 'KeyZ' || e.code === 'KeyJ') {
             ui.attackBtn.classList.add('pressed');
-            performSlashAttack();
+            performPrimaryAttack();
           }
-          if (e.code === 'KeyX' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-            triggerBomb();
-          }
+          if (e.code === 'KeyX' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerBomb();
         }
         updateStickVisual(0, 0, stickTouchId !== null || stickMouseDown);
       });
@@ -1334,7 +1433,7 @@
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') releaseJumpKey();
         if (e.code === 'KeyZ' || e.code === 'KeyJ') {
           ui.attackBtn.classList.remove('pressed');
-          if (state.mode === 'playing') releaseIaido();
+          if (state.mode === 'playing') releaseChargedAttack();
         }
         updateStickVisual(0, 0, stickTouchId !== null || stickMouseDown);
       });
@@ -1354,7 +1453,7 @@
       ui.restartBtn.addEventListener('click', () => { audio.init(); startGame(); });
 
       // =====================================================
-      // 6. STAGE LOADING, COMBAT & MAKAIMURA ARMOR MECHANIC
+      // 6. STAGE LOADING, CHARACTER TRANSFORMATION & COMBAT
       // =====================================================
       function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
@@ -1374,18 +1473,91 @@
         ui.hi.textContent = String(highScore).padStart(7, '0');
         if (p) {
           ui.lives.textContent = p.lives > 0 ? '笠'.repeat(Math.min(5, p.lives)) : '—';
-          const names = ['背水の陣【花和尚】', '一刀', '二刀流', '薙刀'];
-          ui.weapon.textContent = names[p.weaponLv];
-          ui.weapon.className = p.weaponLv === 0 ? 'danger' : 'gold';
+          if (p.form === 2) {
+            ui.weapon.textContent = '忍者（手裏剣・2段跳）';
+            ui.weapon.className = 'ninja';
+            ui.attackBtn.classList.add('ninja-mode');
+            ui.jumpBtn.classList.add('ninja-mode');
+            ui.attackMain.textContent = '手裏剣';
+            ui.jumpSub.textContent = '2段跳OK';
+          } else if (p.form === 1) {
+            ui.weapon.textContent = '侍（刀・蹴り）';
+            ui.weapon.className = 'gold';
+            ui.attackBtn.classList.remove('ninja-mode');
+            ui.jumpBtn.classList.remove('ninja-mode');
+            ui.attackMain.textContent = '斬';
+            ui.jumpSub.textContent = 'ジャンプ';
+          } else {
+            ui.weapon.textContent = '素手【背水の陣】';
+            ui.weapon.className = 'danger';
+            ui.attackBtn.classList.remove('ninja-mode');
+            ui.jumpBtn.classList.remove('ninja-mode');
+            ui.attackMain.textContent = '打';
+            ui.jumpSub.textContent = 'ジャンプ';
+          }
+
           ui.bombCount.textContent = '残 ' + p.bombs;
-          if (p.charge >= 1.0) {
-            ui.attackBtn.classList.add('ready');
-            ui.chargeText.textContent = '居合い放て!';
+          if (p.form === 1) {
+            if (p.charge >= 1.0) {
+              ui.attackBtn.classList.add('ready');
+              ui.chargeText.textContent = '居合い放て!';
+            } else {
+              ui.attackBtn.classList.remove('ready');
+              ui.chargeText.textContent = p.charging && p.charge > 0.16 ? Math.floor(p.charge * 100) + '%' : '長押し居合い';
+            }
+          } else if (p.form === 2) {
+            if (p.charge >= 0.72) {
+              ui.attackBtn.classList.add('ready');
+              ui.chargeText.textContent = '三連放て!';
+            } else {
+              ui.attackBtn.classList.remove('ready');
+              ui.chargeText.textContent = '長押し三連';
+            }
           } else {
             ui.attackBtn.classList.remove('ready');
-            ui.chargeText.textContent = p.charging && p.charge > 0.15 ? Math.floor(p.charge * 100) + '%' : '長押し居合い';
+            ui.chargeText.textContent = '連打で蹴り';
           }
         }
+      }
+
+      function spawnSmokePoof(x, y, tint = '#f4ebd4', count = 16) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const sp = 45 + Math.random() * 145;
+          state.smokePuffs.push({
+            x: x + (Math.random() - 0.5) * 28,
+            y: y + (Math.random() - 0.5) * 44,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 28,
+            r: 18 + Math.random() * 26,
+            grow: 38 + Math.random() * 28,
+            color: i % 3 === 0 ? '#ffffff' : tint,
+            life: 0.42 + Math.random() * 0.22,
+            maxLife: 0.64
+          });
+        }
+      }
+
+      function triggerTransform(newForm, label, textColor, isDamageRevert = false) {
+        const p = state.player;
+        if (!p) return;
+        p.form = newForm;
+        p.transformFx = 0.36;
+        p.charge = 0;
+        p.chargeNotified = false;
+        p.comboStep = 0;
+        p.jumpsLeft = p.onGround ? (newForm === 2 ? 2 : 1) : (newForm === 2 ? 1 : 0);
+        if (!isDamageRevert) {
+          state.hitstop = 0.12; // crisp brief dramatic pause on scroll transform!
+          p.invuln = Math.max(p.invuln, 0.9);
+          audio.se('transform');
+          state.flash = 0.16;
+          state.flashColor = newForm === 2 ? '#d4f3ff' : '#fff5d6';
+        }
+        spawnSmokePoof(p.x, p.y, newForm === 2 ? '#dce9f7' : '#f4ebd4', 18);
+        spawnBurst(p.x, p.y, newForm === 2 ? '#6ed4ff' : '#e6b842', 12);
+        addFloatText(p.x, p.y - 76, label, textColor);
+        syncHUD();
       }
 
       function startGame() {
@@ -1401,30 +1573,37 @@
         state.stageIdx = idx;
         const stg = STAGES[idx];
         state.mode = 'playing';
-        state.camX = 0;
         state.arenaLocked = false;
         state.bannerTimer = 3.0;
         state.bannerMain = stg.title;
         state.bannerSub = stg.subtitle;
         state.bossWarnTimer = 0;
+        state.hitstop = 0;
 
         const p = state.player;
-        p.x = 140;
-        p.y = stg.solids[0].y - p.h * 0.5 - 2;
+        p.x = stg.startX;
+        p.y = stg.startY;
         p.vx = 0; p.vy = 0;
         p.facing = 1;
         p.safeX = p.x; p.safeY = p.y;
         p.invuln = 1.6;
-        p.charge = 0; p.charging = false;
+        p.charge = 0; p.charging = false; p.chargeNotified = false;
+        p.comboStep = 0; p.comboTimer = 0;
+
+        state.camX = clamp(p.x - W * 0.36, 0, stg.arenaX);
+        state.camY = clamp(p.y - H * 0.56, 0, stg.worldH - H);
 
         state.pProjectiles = [];
         state.eProjectiles = [];
         state.hazards = [];
+        state.boulders = [];
         state.slashes = [];
+        state.smokePuffs = [];
         state.particles = [];
         state.floatTexts = [];
         state.boss = null;
 
+        state.rockSpawners = (stg.rockSpawners || []).map((sp) => ({ ...sp, warn: 0 }));
         state.items = stg.items.map((it) => ({ ...it, t: Math.random() * 5, collected: false }));
         state.enemies = stg.enemies.map((sp) => {
           const def = ENEMY_DEFS[sp.type];
@@ -1444,8 +1623,9 @@
             active: false,
             fireTimer: (def.fireCd || 2.0) * (0.4 + Math.random() * 0.4),
             hopTimer: 0.4 + Math.random() * 0.5,
-            diveState: 'hover', // hover | telegraph | dive | recover
+            diveState: 'hover',
             diveTimer: 1.2,
+            knockTimer: 0,
             flash: 0
           };
         });
@@ -1454,105 +1634,189 @@
         syncHUD();
       }
 
-      function performSlashAttack() {
+      // -----------------------------------------------------
+      // SAMURAI MELEE (KATANA / COMBO / KICK) & NINJA SHURIKEN
+      // -----------------------------------------------------
+      function performPrimaryAttack() {
         const p = state.player;
         if (!p || p.attackCd > 0) return;
-        const lv = p.weaponLv;
-        p.attackCd = lv === 2 ? 0.18 : (lv === 3 ? 0.24 : 0.22);
-        p.attackAnim = 0.19;
-        audio.se('slash');
-
         const dir = p.facing;
-        const reach = lv === 3 ? 132 : (lv === 2 ? 104 : (lv === 1 ? 94 : 64));
-        const meleeDmg = lv === 3 ? 22 : (lv === 2 ? 18 : (lv === 1 ? 15 : 10));
 
-        // 1. Primary Melee Slash Arc!
+        // === NINJA FORM: Long-range spinning Shuriken! ===
+        if (p.form === 2) {
+          p.attackCd = 0.15;
+          p.attackAnim = 0.16;
+          p.attackKind = 'throw';
+          audio.se('shuriken');
+          state.pProjectiles.push({
+            x: p.x + dir * 34,
+            y: p.y - 8,
+            vx: dir * 960,
+            vy: 0,
+            dmg: 15,
+            r: 18,
+            rangeLeft: 1120,
+            kind: 'shuriken',
+            rot: 0
+          });
+          return;
+        }
+
+        // === SAMURAI (form=1) & UNARMED (form=0): Pure Melee + Kick Combo (NO projectile on tap!) ===
+        const isSamurai = p.form === 1;
+        const forceKick = isHoldingDown();
+        let kind;
+        if (forceKick || (p.comboTimer > 0 && p.comboStep === 2)) {
+          kind = 'kick';
+          p.comboStep = 0;
+          p.comboTimer = 0;
+        } else if (p.comboTimer > 0 && p.comboStep === 1) {
+          kind = 'slash2';
+          p.comboStep = 2;
+          p.comboTimer = 0.58;
+        } else {
+          kind = 'slash1';
+          p.comboStep = 1;
+          p.comboTimer = 0.58;
+        }
+
+        p.attackKind = kind;
+        if (kind === 'kick') {
+          p.attackCd = 0.24;
+          p.attackAnim = 0.22;
+          audio.se('kick');
+          // Subtle forward lunge on kick
+          if (p.onGround) p.vx += dir * 120;
+        } else {
+          p.attackCd = isSamurai ? 0.19 : 0.21;
+          p.attackAnim = 0.19;
+          audio.se('slash');
+        }
+
+        const reach = kind === 'kick' ? (isSamurai ? 108 : 94) : (isSamurai ? (kind === 'slash2' ? 128 : 120) : 84);
+        const meleeDmg = kind === 'kick' ? (isSamurai ? 36 : 24) : (isSamurai ? (kind === 'slash2' ? 28 : 24) : 14);
+        const knockback = kind === 'kick' ? 360 : 120;
+
+        // Sweeping white katana arc trajectory (弧を描く白い軌跡) or crisp kick impact arc!
         state.slashes.push({
-          x: p.x + dir * (lv === 3 ? 26 : 36),
-          y: p.y - 4,
+          x: p.x + dir * (kind === 'kick' ? 42 : 34),
+          y: p.y - (kind === 'kick' ? 2 : 6),
           dir,
           r: reach,
-          lv,
-          life: 0.16,
-          maxLife: 0.16
+          kind,
+          isSamurai,
+          life: kind === 'kick' ? 0.16 : 0.19,
+          maxLife: kind === 'kick' ? 0.16 : 0.19
         });
 
-        // Melee Hitbox against enemies & boss
-        const mx = p.x + dir * (reach * 0.52);
+        const mx = p.x + dir * (reach * 0.54);
         const my = p.y - 4;
+        let hitAny = false;
+
+        // Hit Enemies
         for (const e of state.enemies) {
           if (!e.active || e.hp <= 0) continue;
-          if (Math.hypot(e.x - mx, e.y - my) < reach * 0.72 + e.def.w * 0.35) {
-            damageEnemy(e, meleeDmg);
+          if (Math.hypot(e.x - mx, e.y - my) < reach * 0.78 + e.def.w * 0.36) {
+            damageEnemy(e, meleeDmg, dir * knockback, kind === 'kick' ? -210 : -70);
+            hitAny = true;
           }
         }
+        // Hit Boss
         if (state.boss && !state.boss.entering) {
-          checkBossHit(mx, my, reach * 0.72, meleeDmg);
+          if (checkBossHit(mx, my, reach * 0.78, meleeDmg)) hitAny = true;
         }
-        // Melee can also strike Gashadokuro's slammed giant hand!
+        // Hit Gashadokuro's slammed bone hand
         for (const hz of state.hazards) {
-          if (hz.kind === 'boneHand' && hz.vulnerable && Math.hypot(hz.x - mx, hz.y - my) < reach * 0.75 + 65) {
-            damageBoss(meleeDmg * 1.4);
-            spawnBurst(hz.x, hz.y, '#ffe894', 7);
+          if (hz.kind === 'boneHand' && hz.vulnerable && Math.hypot(hz.x - mx, hz.y - my) < reach * 0.8 + 65) {
+            damageBoss(meleeDmg * 1.45);
+            spawnBurst(hz.x, hz.y, '#ffe894', 8);
+            hitAny = true;
+          }
+        }
+        // Samurai katana/kick can shatter Stage 2 falling boulders & deflect nearby enemy fireballs!
+        for (const rock of state.boulders) {
+          if (!rock.dead && Math.hypot(rock.x - mx, rock.y - my) < reach * 0.75 + rock.r) {
+            rock.dead = true;
+            addScore(200);
+            audio.se('kill');
+            spawnBurst(rock.x, rock.y, '#8c5a42', 14);
+            addFloatText(rock.x, rock.y - 24, '岩砕き +200', '#ffe694');
+            hitAny = true;
+          }
+        }
+        if (isSamurai && kind !== 'kick') {
+          for (const eb of state.eProjectiles) {
+            if (!eb.dead && Math.hypot(eb.x - mx, eb.y - my) < reach * 0.78 + eb.r) {
+              eb.dead = true;
+              addScore(50);
+              spawnBurst(eb.x, eb.y, '#ffffff', 6);
+            }
           }
         }
 
-        // 2. Mid-range Flying Slash Wave (short-to-mid range ~520px, unarmed only ~220px!)
-        const sx = p.x + dir * 42;
-        const sy = p.y - 6;
-        if (lv === 0) {
-          state.pProjectiles.push({ x: sx, y: sy, vx: dir * 620, vy: 0, dmg: 8, r: 16, rangeLeft: 210, kind: 'fist', color: '#f4ebd4' });
-        } else if (lv === 1) {
-          state.pProjectiles.push({ x: sx, y: sy, vx: dir * 760, vy: 0, dmg: 12, r: 24, rangeLeft: 520, kind: 'slash', color: '#1b508c' });
-        } else if (lv === 2) {
-          state.pProjectiles.push({ x: sx, y: sy - 16, vx: dir * 820, vy: -35, dmg: 11, r: 22, rangeLeft: 560, kind: 'slash', color: '#1b508c' });
-          state.pProjectiles.push({ x: sx + dir * 8, y: sy + 12, vx: dir * 820, vy: 35, dmg: 11, r: 22, rangeLeft: 560, kind: 'slash', color: '#2b73b8' });
-        } else {
-          // Lv3 Naginata: wide golden crescent waves + spinning blade range!
-          [-0.18, 0, 0.18].forEach((a, idx) => {
-            const ang = (dir > 0 ? 0 : Math.PI) + a;
-            state.pProjectiles.push({
-              x: sx, y: sy,
-              vx: Math.cos(ang) * 840,
-              vy: Math.sin(ang) * 840,
-              dmg: idx === 1 ? 14 : 10,
-              r: idx === 1 ? 30 : 22,
-              rangeLeft: 620,
-              kind: 'naginata',
-              color: idx === 1 ? '#e6b842' : '#1b508c'
-            });
-          });
+        if (hitAny && kind === 'kick') {
+          state.shake = Math.max(state.shake, 5);
+          state.hitstop = Math.max(state.hitstop, 0.04);
         }
       }
 
-      function releaseIaido() {
+      // Hold-Release Special: Samurai Iaido Flying Slash Wave (居合い衝撃波) / Ninja 3-Way Shuriken
+      function releaseChargedAttack() {
         const p = state.player;
         if (!p) return;
-        if (p.charge >= 0.55) {
+        const dir = p.facing;
+
+        if (p.form === 1 && p.charge >= 0.55) {
           const full = p.charge >= 0.98;
-          const dir = p.facing;
           audio.se('iaido');
           p.attackAnim = 0.28;
+          p.attackKind = 'iaido';
           state.shake = Math.max(state.shake, full ? 12 : 6);
-          state.flash = full ? 0.22 : 0.10;
-          state.flashColor = full ? '#fff4cc' : '#cce8ff';
+          state.flash = full ? 0.20 : 0.09;
+          state.flashColor = full ? '#fff7dc' : '#dceeff';
+          state.slashes.push({
+            x: p.x + dir * 36, y: p.y - 6, dir, r: 145, kind: 'iaido', isSamurai: true, life: 0.22, maxLife: 0.22
+          });
+          // ONLY Iaido unleashes the flying shockwave!
           state.pProjectiles.push({
             x: p.x + dir * 52,
             y: p.y - 8,
-            vx: dir * (full ? 1050 : 900),
+            vx: dir * (full ? 1060 : 920),
             vy: 0,
-            dmg: full ? 88 : 42,
-            r: full ? 68 : 40,
-            rangeLeft: 1350, // Full-screen piercing wave!
+            dmg: full ? 98 : 52,
+            r: full ? 68 : 42,
+            rangeLeft: 1380,
             kind: 'iaido',
             pierce: true,
             cutsBullets: full,
             hitIds: new Set(),
-            color: full ? '#e6b842' : '#2b73b8'
+            color: full ? '#e6b842' : '#3a88d4'
           });
-          addFloatText(p.x, p.y - 78, full ? '居合い・極!!' : '居合い一閃!', full ? '#ffd859' : '#8ad2ff');
-          spawnBurst(p.x + dir * 40, p.y - 6, full ? '#e6b842' : '#4ba0e8', 18);
+          addFloatText(p.x, p.y - 80, full ? '居合い・極!!' : '居合い一閃!', full ? '#ffd859' : '#9ad8ff');
+          spawnBurst(p.x + dir * 42, p.y - 6, full ? '#ffe07a' : '#ffffff', 18);
+        } else if (p.form === 2 && p.charge >= 0.72) {
+          // Ninja charged 3-way shuriken fan!
+          audio.se('shuriken');
+          audio.shamisen(1046, 0.14, null, 0.20, audio.seGain);
+          p.attackAnim = 0.20;
+          p.attackKind = 'throw';
+          [-0.17, 0, 0.17].forEach((a) => {
+            const ang = (dir > 0 ? 0 : Math.PI) + a;
+            state.pProjectiles.push({
+              x: p.x + dir * 34,
+              y: p.y - 8,
+              vx: Math.cos(ang) * 980,
+              vy: Math.sin(ang) * 980,
+              dmg: 16,
+              r: 18,
+              rangeLeft: 1080,
+              kind: 'shuriken',
+              rot: 0
+            });
+          });
+          addFloatText(p.x, p.y - 76, '忍法・三連手裏剣!', '#8ee3ff');
         }
+
         p.charge = 0;
         p.charging = false;
         p.chargeNotified = false;
@@ -1568,43 +1832,53 @@
         state.flash = 0.45;
         state.flashColor = '#f4ebd4';
         audio.se('bomb');
-        addFloatText(state.camX + W * 0.5, H * 0.34, '奥義・富嶽大波一閃!!', '#ffd95e');
+        addFloatText(state.camX + W * 0.5, state.camY + H * 0.34, '奥義・富嶽大波一閃!!', '#ffd95e');
 
         for (const b of state.eProjectiles) {
           spawnBurst(b.x, b.y, '#e8f4ff', 4);
           addScore(20);
         }
         state.eProjectiles = [];
-        // Clear non-hand hazards
+        for (const rock of state.boulders) {
+          spawnBurst(rock.x, rock.y, '#c28c66', 8);
+        }
+        state.boulders = [];
         state.hazards = state.hazards.filter((hz) => hz.kind === 'boneHand');
 
         for (const e of state.enemies) {
-          if (e.active && e.hp > 0 && Math.abs(e.x - (state.camX + W * 0.5)) < W * 0.65) {
-            damageEnemy(e, 140);
+          if (e.active && e.hp > 0 &&
+              Math.abs(e.x - (state.camX + W * 0.5)) < W * 0.68 &&
+              Math.abs(e.y - (state.camY + H * 0.5)) < H * 0.72) {
+            damageEnemy(e, 145);
           }
         }
-        if (state.boss) damageBoss(125);
+        if (state.boss) damageBoss(130);
         syncHUD();
       }
 
-      // Makaimura Equipment-Break Damage System!
+      // Damage Ladder: Ninja (2) -> Samurai (1) -> Unarmed (0) -> Lose Life!
       function damagePlayer(fromPit = false) {
         const p = state.player;
         if (!p || (!fromPit && p.invuln > 0)) return;
 
         state.shake = 15;
-        state.flash = 0.32;
+        state.flash = 0.30;
         state.flashColor = '#c23023';
-        spawnBurst(p.x, p.y, '#c23023', 20);
+        spawnBurst(p.x, p.y, '#c23023', 18);
 
-        if (p.weaponLv > 0) {
-          // Lose 1 tier of equipment! (Naginata -> Dual -> Katana -> Unarmed!)
-          p.weaponLv--;
+        if (p.form > 0) {
+          const nextForm = p.form - 1;
           audio.se('armorBreak');
-          const msg = p.weaponLv === 0 ? '武装喪失・花和尚の構え!!' : (p.weaponLv === 1 ? '一刀へ低下!' : '二刀流へ低下!');
-          addFloatText(p.x, p.y - 68, msg, '#ff6855');
-          // Dramatic flying hat/weapon debris
-          spawnBurst(p.x, p.y - 30, '#e6b842', 12);
+          if (nextForm === 1) {
+            triggerTransform(1, '忍法解除・侍へ!!', '#ffaa66', true);
+          } else {
+            p.form = 0;
+            p.jumpsLeft = 0;
+            p.charge = 0;
+            p.comboStep = 0;
+            addFloatText(p.x, p.y - 72, '刀喪失・素手!!', '#ff6855');
+            spawnBurst(p.x, p.y - 24, '#e6b842', 12);
+          }
           p.invuln = 2.2;
           if (!fromPit) {
             p.vy = -340;
@@ -1614,48 +1888,59 @@
           // Unarmed hit -> Lose a life!
           p.lives--;
           audio.se('hurt');
-          addFloatText(p.x, p.y - 68, '残機減少!!', '#ff4030');
+          addFloatText(p.x, p.y - 72, '残機減少!!', '#ff4030');
           if (p.lives <= 0) {
             state.mode = 'gameover';
             audio.stopBGM();
             ui.endBadge.textContent = '無念・討ち死に';
             ui.endTitle.textContent = '力尽きた…';
-            ui.endDesc.textContent = '魔界の妖怪は容赦ない。装備を守り抜き、再び富嶽へ挑め！';
+            ui.endDesc.textContent = '魔界の妖怪は容赦ない。侍の刀と忍者の機動力を使い分け、再び富嶽へ挑め！';
             ui.endScore.textContent = `得点：${String(state.score).padStart(7, '0')} ／ 最高記録：${String(highScore).padStart(7, '0')}`;
             ui.endOverlay.classList.remove('hidden');
             syncHUD();
             return;
           }
-          // Respawn with Katana Lv1 and generous invulnerability
-          p.weaponLv = 1;
+          // Respawn as Samurai!
+          p.form = 1;
           p.invuln = 2.8;
+          p.charge = 0;
           if (!fromPit) p.vy = -360;
         }
 
         if (fromPit) {
+          // Pit fall returns cleanly to last safe foothold!
           p.x = p.safeX;
           p.y = p.safeY - 40;
           p.vx = 0;
           p.vy = 0;
+          spawnSmokePoof(p.x, p.y, '#f4ebd4', 10);
         }
         syncHUD();
       }
 
-      function damageEnemy(e, dmg) {
+      function damageEnemy(e, dmg, kbX = 0, kbY = 0) {
         if (e.hp <= 0) return;
         e.hp -= dmg;
         e.flash = 0.1;
+        if (kbX !== 0 && e.def.ai !== 'dive') {
+          e.vx = kbX;
+          e.vy = Math.min(e.vy, kbY);
+          e.knockTimer = 0.18;
+        }
         audio.se('hit');
-        spawnBurst(e.x, e.y, '#fff2c2', 4);
+        spawnBurst(e.x, e.y, '#fff2c2', 5);
         if (e.hp <= 0) {
           audio.se('kill');
           addScore(e.def.score);
           spawnBurst(e.x, e.y, '#c23023', 14);
           spawnBurst(e.x, e.y, '#f4ebd4', 8);
           addFloatText(e.x, e.y - 36, '+' + e.def.score, '#ffe694');
-          if (Math.random() < 0.22) {
-            const drop = state.player.weaponLv === 0 ? 'power' : (Math.random() < 0.72 ? 'power' : 'bomb');
-            state.items.push({ x: e.x, y: e.y - 16, kind: drop, t: 0, collected: false });
+          if (Math.random() < 0.24) {
+            let drop;
+            if (state.player.form === 0) drop = 'power';
+            else if (state.player.form === 1) drop = Math.random() < 0.72 ? 'ninja' : 'bomb';
+            else drop = Math.random() < 0.5 ? 'bomb' : 'power';
+            state.items.push({ x: e.x, y: e.y - 18, kind: drop, t: 0, collected: false });
           }
         }
       }
@@ -1690,6 +1975,7 @@
           spawnBurst(b.x, b.y, '#e6b842', 32);
           state.eProjectiles = [];
           state.hazards = [];
+          state.boulders = [];
           state.enemies = [];
           state.boss = null;
           state.mode = 'stageClear';
@@ -1705,14 +1991,16 @@
         const cfg = stg.boss;
         state.arenaLocked = true;
         state.bossWarnTimer = 2.4;
-        state.enemies = []; // clear stray stage enemies on arena lock
+        state.enemies = [];
+        state.boulders = [];
+        const bBaseY = stg.id === 2 ? stg.arenaY + 235 : (stg.id === 3 ? stg.arenaY + 350 : stg.arenaY + 415);
         state.boss = {
           cfg,
           stageId: stg.id,
           x: stg.arenaX + W - 210,
-          y: stg.id === 2 ? 235 : (stg.id === 3 ? 350 : 415),
+          y: bBaseY,
           baseX: stg.arenaX + W - 210,
-          baseY: stg.id === 2 ? 235 : (stg.id === 3 ? 350 : 415),
+          baseY: bBaseY,
           hp: cfg.hp,
           maxHp: cfg.hp,
           t: 0,
@@ -1746,7 +2034,7 @@
       }
 
       function addFloatText(x, y, text, color) {
-        state.floatTexts.push({ x, y, text, color, life: 1.05 });
+        state.floatTexts.push({ x, y, text, color, life: 1.1 });
       }
 
       function fireEProj(x, y, vx, vy, kind = 'red', r = 11, gravity = 0) {
@@ -1754,13 +2042,42 @@
       }
 
       // =====================================================
-      // 7. PLATFORM COLLISION HELPERS
+      // 7. VERTICAL PLATFORM, SLOPE & WAVE-PLATFORM PHYSICS
       // =====================================================
-      function getFloorYBelow(x, y, stg) {
+      function getPlatformY(pl) {
+        if (pl.kind === 'wave' && pl.amp) {
+          return pl.y + Math.sin(state.time * (pl.freq || 2.0) + (pl.phase || 0)) * pl.amp;
+        }
+        return pl.y;
+      }
+
+      function getSlopeYAt(sl, x) {
+        const lo = Math.min(sl.x1, sl.x2);
+        const hi = Math.max(sl.x1, sl.x2);
+        if (x < lo || x > hi) return null;
+        const t = (x - sl.x1) / (sl.x2 - sl.x1);
+        return sl.y1 + (sl.y2 - sl.y1) * t;
+      }
+
+      function getFloorYBelow(x, y, stg, includePlatforms = false) {
         let best = null;
         for (const s of stg.solids) {
-          if (x >= s.x && x <= s.x + s.w && s.y >= y - 10) {
+          if (x >= s.x && x <= s.x + s.w && s.y >= y - 16) {
             if (best === null || s.y < best) best = s.y;
+          }
+        }
+        for (const sl of (stg.slopes || [])) {
+          const sy = getSlopeYAt(sl, x);
+          if (sy !== null && sy >= y - 28) {
+            if (best === null || sy < best) best = sy;
+          }
+        }
+        if (includePlatforms) {
+          for (const pl of stg.platforms) {
+            const py = getPlatformY(pl);
+            if (x >= pl.x && x <= pl.x + pl.w && py >= y - 16) {
+              if (best === null || py < best) best = py;
+            }
           }
         }
         return best;
@@ -1773,56 +2090,63 @@
           ((keys.ArrowLeft  || keys.KeyA) ? 1 : 0);
         const moveAxis = keyAxis !== 0 ? keyAxis : touchState.axisX;
 
-        const runSpeed = p.weaponLv === 0 ? 360 : 335;
+        // Ninja moves noticeably faster!
+        const runSpeed = p.form === 2 ? 435 : (p.form === 0 ? 355 : 340);
         if (Math.abs(moveAxis) > 0.05) {
           p.facing = moveAxis > 0 ? 1 : -1;
-          p.vx += (moveAxis * runSpeed - p.vx) * Math.min(1, dt * (p.onGround ? 19 : 11));
-          if (p.onGround) p.runCycle += dt * 13;
+          p.vx += (moveAxis * runSpeed - p.vx) * Math.min(1, dt * (p.onGround ? 20 : 12));
+          if (p.onGround) p.runCycle += dt * (p.form === 2 ? 16 : 13);
         } else {
           p.vx *= p.onGround ? Math.pow(0.001, dt) : Math.pow(0.28, dt);
           if (Math.abs(p.vx) < 8) p.vx = 0;
         }
 
-        // Mario-style Double Jump (Ground jump + 1 crisp mid-air jump!)
+        // Jump: Samurai/Unarmed = Crisp Single Jump; Ninja = Fast High Jump + Double Jump!
         if (p.coyote > 0) p.coyote -= dt;
         if (p.jumpBuf > 0) p.jumpBuf -= dt;
         if (p.doubleJumpFx > 0) p.doubleJumpFx -= dt;
         if (p.jumpBuf > 0) {
           if (p.coyote > 0) {
-            // 1st Jump (from ground / coyote window)
-            p.vy = -760;
+            p.vy = p.form === 2 ? -825 : -800;
             p.onGround = false;
             p.coyote = 0;
-            p.jumpsLeft = 1;
+            p.jumpsLeft = p.form === 2 ? 1 : 0; // ONLY Ninja gets mid-air 2nd jump!
             p.jumpBuf = 0;
             audio.se('jump');
             spawnBurst(p.x, p.y + p.h * 0.5, '#f4ebd4', 7);
-          } else if (p.jumpsLeft > 0) {
-            // 2nd Jump (Mid-air Double Jump!)
-            p.vy = -705;
+          } else if (p.form === 2 && p.jumpsLeft > 0) {
+            // Ninja Signature Double Jump!
+            p.vy = -755;
             p.jumpsLeft--;
             p.jumpBuf = 0;
             p.doubleJumpFx = 0.28;
-            audio.se('jump');
-            audio.shamisen(784, 0.12, null, 0.16, audio.seGain);
-            spawnBurst(p.x, p.y + p.h * 0.45, '#ffe599', 12);
+            audio.se('doubleJump');
+            spawnSmokePoof(p.x, p.y + p.h * 0.42, '#d8f0ff', 7);
           }
         }
 
-        // Horizontal step + solid side wall collision
+        // Horizontal step + solid side wall collision (skip walls if player is smoothly climbing a slope!)
         p.x += p.vx * dt;
-        const leftBound = state.arenaLocked ? stg.arenaX + 36 : Math.max(36, state.camX + 36);
+        const leftBound = state.arenaLocked ? stg.arenaX + 36 : Math.max(36, state.camX - 180);
         const rightBound = state.arenaLocked ? stg.arenaX + W - 36 : stg.worldW - 40;
         p.x = clamp(p.x, leftBound, rightBound);
 
-        for (const s of stg.solids) {
-          if (p.y + p.h * 0.5 > s.y + 12 && p.y - p.h * 0.5 < s.y + s.h) {
-            if (p.vx > 0 && p.x + p.w * 0.45 > s.x && p.x < s.x) {
-              p.x = s.x - p.w * 0.45;
-              p.vx = 0;
-            } else if (p.vx < 0 && p.x - p.w * 0.45 < s.x + s.w && p.x > s.x + s.w) {
-              p.x = s.x + s.w + p.w * 0.45;
-              p.vx = 0;
+        let onAnySlope = false;
+        for (const sl of (stg.slopes || [])) {
+          const sy = getSlopeYAt(sl, p.x);
+          if (sy !== null && Math.abs(prevBottom - sy) < 34) { onAnySlope = true; break; }
+        }
+
+        if (!onAnySlope) {
+          for (const s of stg.solids) {
+            if (p.y + p.h * 0.5 > s.y + 18 && p.y - p.h * 0.5 < s.y + s.h) {
+              if (p.vx > 0 && p.x + p.w * 0.44 > s.x && p.x < s.x) {
+                p.x = s.x - p.w * 0.44;
+                p.vx = 0;
+              } else if (p.vx < 0 && p.x - p.w * 0.44 < s.x + s.w && p.x > s.x + s.w) {
+                p.x = s.x + s.w + p.w * 0.44;
+                p.vx = 0;
+              }
             }
           }
         }
@@ -1830,20 +2154,39 @@
         // Vertical step + gravity
         p.vy = Math.min(980, p.vy + GRAVITY * dt);
         p.y += p.vy * dt;
+        const wasOnGround = p.onGround;
         p.onGround = false;
         const newBottom = p.y + p.h * 0.5;
 
-        // Land on solid ground
+        // 1. Slopes & Castle Staircases (smooth uphill/downhill walking!)
+        for (const sl of (stg.slopes || [])) {
+          const sy = getSlopeYAt(sl, p.x);
+          if (sy !== null) {
+            const snapAllowance = wasOnGround ? 28 : 18;
+            if (p.vy >= 0 && prevBottom <= sy + snapAllowance && newBottom >= sy - 14) {
+              p.y = sy - p.h * 0.5;
+              p.vy = 0;
+              p.onGround = true;
+              p.jumpsLeft = p.form === 2 ? 2 : 1;
+              p.coyote = 0.14;
+              if (p.x > Math.min(sl.x1, sl.x2) + 40 && p.x < Math.max(sl.x1, sl.x2) - 40) {
+                p.safeX = p.x;
+                p.safeY = sy - p.h * 0.5;
+              }
+            }
+          }
+        }
+
+        // 2. Solid ground segments
         for (const s of stg.solids) {
           if (p.x + p.w * 0.35 > s.x && p.x - p.w * 0.35 < s.x + s.w) {
-            if (p.vy >= 0 && prevBottom <= s.y + 18 && newBottom >= s.y) {
+            if (p.vy >= 0 && prevBottom <= s.y + 20 && newBottom >= s.y) {
               p.y = s.y - p.h * 0.5;
               p.vy = 0;
               p.onGround = true;
-              p.jumpsLeft = 2;
+              p.jumpsLeft = p.form === 2 ? 2 : 1;
               p.coyote = 0.14;
-              // Record safe ground checkpoint away from edges
-              if (p.x > s.x + 48 && p.x < s.x + s.w - 48) {
+              if (p.x > s.x + 44 && p.x < s.x + s.w - 44) {
                 p.safeX = p.x;
                 p.safeY = s.y - p.h * 0.5;
               }
@@ -1851,22 +2194,28 @@
           }
         }
 
-        // Land on one-way floating platforms
+        // 3. One-way platforms (including bobbing wave platforms, pine ledges, yagura floors & castle roofs!)
         if (!p.onGround && p.vy >= 0) {
           for (const pl of stg.platforms) {
-            if (p.x + p.w * 0.32 > pl.x && p.x - p.w * 0.32 < pl.x + pl.w) {
-              if (prevBottom <= pl.y + 16 && newBottom >= pl.y) {
-                p.y = pl.y - p.h * 0.5;
+            const py = getPlatformY(pl);
+            if (p.x + p.w * 0.34 > pl.x && p.x - p.w * 0.34 < pl.x + pl.w) {
+              if (prevBottom <= py + 22 && newBottom >= py - 6) {
+                p.y = py - p.h * 0.5;
                 p.vy = 0;
                 p.onGround = true;
-                p.coyote = 0.11;
+                p.jumpsLeft = p.form === 2 ? 2 : 1;
+                p.coyote = 0.13;
+                if (p.x > pl.x + 34 && p.x < pl.x + pl.w - 34) {
+                  p.safeX = p.x;
+                  p.safeY = py - p.h * 0.5;
+                }
               }
             }
           }
         }
 
-        // Pit fall damage!
-        if (p.y > H + 70) {
+        // NO fall damage from heights! Only falling into bottomless chasm returns to previous foothold with damage.
+        if (p.y > stg.pitY) {
           damagePlayer(true);
         }
       }
@@ -1878,7 +2227,6 @@
         state.time += dt;
         const stg = STAGES[state.stageIdx];
 
-        // Ambient weather
         for (const w of state.weather) {
           w.x += w.vx * dt * (stg.weather === 'rain' ? 2.4 : 1);
           w.y += w.vy * dt * (stg.weather === 'rain' ? 4.0 : 1);
@@ -1903,7 +2251,7 @@
               state.mode = 'victory';
               ui.endBadge.textContent = '富嶽妖怪退治・完結';
               ui.endTitle.textContent = '天下泰平！';
-              ui.endDesc.textContent = '神奈川沖の岩場・赤富士の山道・黒富士の雪斜面を制覇し、すべての大妖を斬り伏せた！';
+              ui.endDesc.textContent = '神奈川沖の岩場と波・赤富士の山道・黒富士の江戸城を制覇し、すべての大妖を斬り伏せた！';
               ui.endScore.textContent = `最終得点：${String(state.score).padStart(7, '0')} ／ 最高記録：${String(highScore).padStart(7, '0')}`;
               ui.endOverlay.classList.remove('hidden');
             }
@@ -1914,54 +2262,71 @@
         if (state.mode !== 'playing') return;
         if (window.innerHeight > window.innerWidth && window.innerWidth <= 900) return;
 
+        // Dramatic micro-hitstop on transformation or big kick impact!
+        if (state.hitstop > 0) {
+          state.hitstop = Math.max(0, state.hitstop - dt);
+          updateParticles(dt);
+          return;
+        }
+
         const p = state.player;
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
         if (p.attackCd > 0) p.attackCd = Math.max(0, p.attackCd - dt);
         if (p.attackAnim > 0) p.attackAnim = Math.max(0, p.attackAnim - dt);
-        p.naginataAngle += dt * 9.5;
+        if (p.comboTimer > 0) {
+          p.comboTimer -= dt;
+          if (p.comboTimer <= 0) p.comboStep = 0;
+        }
+        if (p.transformFx > 0) p.transformFx = Math.max(0, p.transformFx - dt);
 
-        // Iaido charge accumulation while Attack button / Z is held
-        p.charging = touchState.attackHeld || !!keys.KeyZ || !!keys.KeyJ;
+        // Hold charge (Samurai Iaido / Ninja 3-way Shuriken)
+        p.charging = (p.form === 1 || p.form === 2) && (touchState.attackHeld || !!keys.KeyZ || !!keys.KeyJ);
         if (p.charging) {
-          p.charge = Math.min(1.0, p.charge + dt * 1.15);
-          if (p.charge >= 1.0 && !p.chargeNotified) {
+          p.charge = Math.min(1.0, p.charge + dt * 1.18);
+          const readyAt = p.form === 1 ? 1.0 : 0.72;
+          if (p.charge >= readyAt && !p.chargeNotified) {
             p.chargeNotified = true;
             audio.se('chargeReady');
           }
         }
 
-        // Player movement & platforming
         resolvePlayerPhysics(p, dt, stg);
 
-        // Camera follows player rightwards, locks on Boss Arena!
+        // 2D Camera tracking BOTH X and Y smoothly! Locks on Boss Arena!
         if (!state.arenaLocked) {
-          const desiredCam = clamp(p.x - W * 0.36, 0, stg.arenaX);
-          if (desiredCam > state.camX) {
-            state.camX += (desiredCam - state.camX) * Math.min(1, dt * 8);
-          } else {
-            state.camX += (desiredCam - state.camX) * Math.min(1, dt * 3.5);
-          }
+          const desiredCamX = clamp(p.x - W * 0.36, 0, stg.arenaX);
+          const desiredCamY = clamp(p.y - H * 0.56, 0, stg.worldH - H);
+          state.camX += (desiredCamX - state.camX) * Math.min(1, dt * (desiredCamX > state.camX ? 7.5 : 4.5));
+          state.camY += (desiredCamY - state.camY) * Math.min(1, dt * 6.5);
           if (p.x >= stg.arenaX + 95) {
-            state.camX = stg.arenaX;
             spawnBoss();
           }
         } else {
-          state.camX += (stg.arenaX - state.camX) * Math.min(1, dt * 8);
+          state.camX += (stg.arenaX - state.camX) * Math.min(1, dt * 7);
+          state.camY += (stg.arenaY - state.camY) * Math.min(1, dt * 7);
         }
 
-        // Update Player Projectiles
+        // Update Player Projectiles (Ninja Shuriken & Samurai Iaido Wave)
         for (const b of state.pProjectiles) {
           const stepX = b.vx * dt;
           const stepY = b.vy * dt;
           b.x += stepX;
           b.y += stepY;
           b.rangeLeft -= Math.hypot(stepX, stepY);
+          if (b.kind === 'shuriken') b.rot = (b.rot || 0) + dt * 22 * Math.sign(b.vx || 1);
 
           if (b.cutsBullets) {
             for (const eb of state.eProjectiles) {
               if (!eb.dead && Math.hypot(eb.x - b.x, eb.y - b.y) < b.r + eb.r) {
                 eb.dead = true;
                 spawnBurst(eb.x, eb.y, '#ffe89a', 3);
+              }
+            }
+            for (const rock of state.boulders) {
+              if (!rock.dead && Math.hypot(rock.x - b.x, rock.y - b.y) < b.r + rock.r) {
+                rock.dead = true;
+                addScore(200);
+                spawnBurst(rock.x, rock.y, '#8c5a42', 10);
               }
             }
           }
@@ -1983,7 +2348,6 @@
             }
           }
 
-          // Projectiles can also damage Gashadokuro's vulnerable slammed hand!
           if (!b.dead) {
             for (const hz of state.hazards) {
               if (hz.kind === 'boneHand' && hz.vulnerable && Math.hypot(hz.x - b.x, hz.y - b.y) < b.r + 56) {
@@ -1995,19 +2359,19 @@
         }
         state.pProjectiles = state.pProjectiles.filter((b) => !b.dead && b.rangeLeft > 0);
 
-        // Update Enemies (Platformer AI!)
-        updateEnemies(dt, p, stg);
+        // Stage 2 Falling Boulders Gimmick
+        updateBoulders(dt, p, stg);
 
-        // Update Arena Boss & Boss Hazards
+        // Enemies, Boss, Hazards
+        updateEnemies(dt, p, stg);
         if (state.boss) updateBoss(dt, p, stg);
         updateHazards(dt, p, stg);
 
-        // Update Enemy Projectiles
+        // Enemy Projectiles
         for (const b of state.eProjectiles) {
           b.vy += (b.gravity || 0) * dt;
           b.x += b.vx * dt;
           b.y += b.vy * dt;
-          // Burning fireballs from Firebird ignite ground!
           if (b.kind === 'fireDrop') {
             const fy = getFloorYBelow(b.x, b.y, stg);
             if (fy !== null && b.y >= fy - 8) {
@@ -2021,32 +2385,50 @@
             damagePlayer(false);
           }
         }
-        state.eProjectiles = state.eProjectiles.filter((b) => !b.dead && b.x > state.camX - 120 && b.x < state.camX + W + 120 && b.y > -120 && b.y < H + 80);
+        state.eProjectiles = state.eProjectiles.filter((b) =>
+          !b.dead &&
+          b.x > state.camX - 180 && b.x < state.camX + W + 180 &&
+          b.y > state.camY - 220 && b.y < state.camY + H + 220
+        );
 
-        // Update Items
+        // Items (Scrolls trigger Samurai <-> Ninja Smoke Transformation!)
         for (const it of state.items) {
           if (it.collected) continue;
           it.t += dt;
-          if (Math.hypot(it.x - p.x, it.y - p.y) < 52) {
+          if (Math.hypot(it.x - p.x, it.y - p.y) < 54) {
             it.collected = true;
-            audio.se('item');
-            if (it.kind === 'power') {
-              if (p.weaponLv < 3) {
-                p.weaponLv++;
-                const labels = ['', '一刀 復活!!', '二刀流 覚醒!!', '薙刀・回転斬り 覚醒!!'];
-                addFloatText(p.x, p.y - 68, labels[p.weaponLv], '#ffe066');
+            if (it.kind === 'ninja') {
+              if (p.form !== 2) {
+                triggerTransform(2, 'ドロン！忍者変化!!', '#7ee2ff', false);
               } else {
+                audio.se('item');
                 addScore(2000);
-                addFloatText(p.x, p.y - 68, '極み +2000', '#ffe066');
+                addFloatText(p.x, p.y - 72, '忍術極意 +2000', '#7ee2ff');
+                spawnBurst(it.x, it.y, '#6ed4ff', 14);
+              }
+            } else if (it.kind === 'power') {
+              if (p.form === 0) {
+                triggerTransform(1, '侍 復活!!', '#ffe066', false);
+              } else if (p.form === 2) {
+                addScore(1000);
+                triggerTransform(1, '煙変化・侍の構え!!', '#ffe066', false);
+              } else {
+                audio.se('item');
+                addScore(1500);
+                addFloatText(p.x, p.y - 72, '剣術極意 +1500', '#ffe066');
+                spawnBurst(it.x, it.y, '#e6b842', 14);
               }
             } else if (it.kind === 'bomb') {
+              audio.se('item');
               p.bombs = Math.min(5, p.bombs + 1);
-              addFloatText(p.x, p.y - 68, '奥義 +1', '#ff8066');
+              addFloatText(p.x, p.y - 70, '奥義 +1', '#ff8066');
+              spawnBurst(it.x, it.y, '#ff8066', 12);
             } else if (it.kind === '1up') {
+              audio.se('item');
               p.lives = Math.min(5, p.lives + 1);
-              addFloatText(p.x, p.y - 68, '残機 +1 (1UP!)', '#94ff9e');
+              addFloatText(p.x, p.y - 70, '残機 +1 (1UP!)', '#94ff9e');
+              spawnBurst(it.x, it.y, '#94ff9e', 14);
             }
-            spawnBurst(it.x, it.y, '#e6b842', 12);
           }
         }
         state.items = state.items.filter((it) => !it.collected);
@@ -2055,10 +2437,68 @@
         syncHUD();
       }
 
+      function updateBoulders(dt, p, stg) {
+        if (state.arenaLocked) return;
+        for (const sp of state.rockSpawners) {
+          const near = Math.abs(p.x - (sp.x - 240)) < 680;
+          if (!near) { sp.warn = 0; continue; }
+          sp.timer -= dt;
+          if (sp.timer <= 0.65 && sp.timer > 0) {
+            sp.warn = 0.65 - sp.timer;
+          }
+          if (sp.timer <= 0) {
+            sp.timer = sp.interval;
+            sp.warn = 0;
+            audio.se('rock');
+            state.boulders.push({
+              x: sp.x,
+              y: sp.y,
+              vx: sp.dir * sp.speed,
+              vy: -60,
+              r: 34,
+              rot: 0,
+              life: 6.5
+            });
+            spawnBurst(sp.x, sp.y + 10, '#8c5a42', 8);
+          }
+        }
+
+        for (const rk of state.boulders) {
+          rk.life -= dt;
+          rk.vy = Math.min(820, rk.vy + GRAVITY * 0.72 * dt);
+          rk.x += rk.vx * dt;
+          rk.y += rk.vy * dt;
+          rk.rot += (rk.vx / rk.r) * dt;
+
+          const fy = getFloorYBelow(rk.x, rk.y - 12, stg, false);
+          if (fy !== null && rk.y + rk.r >= fy) {
+            rk.y = fy - rk.r;
+            if (rk.vy > 140) {
+              rk.vy = -rk.vy * 0.42;
+              spawnBurst(rk.x, fy, '#b58d6c', 5);
+            } else {
+              rk.vy = -120; // energetic downhill bounce!
+            }
+          }
+
+          if (Math.hypot(rk.x - p.x, rk.y - p.y) < rk.r + 22) {
+            rk.dead = true;
+            spawnBurst(rk.x, rk.y, '#8c5a42', 12);
+            damagePlayer(false);
+          }
+          if (rk.life <= 0 || rk.y > stg.pitY) rk.dead = true;
+        }
+        state.boulders = state.boulders.filter((r) => !r.dead);
+      }
+
       function updateEnemies(dt, p, stg) {
         for (const e of state.enemies) {
           if (e.hp <= 0) continue;
-          if (!e.active && e.x < state.camX + W + 120) e.active = true;
+          if (!e.active &&
+              Math.abs(e.x - (state.camX + W * 0.5)) < W * 0.68 &&
+              Math.abs(e.y - (state.camY + H * 0.5)) < H * 0.85) {
+            e.active = true;
+          }
           if (!e.active) continue;
 
           e.t += dt;
@@ -2067,43 +2507,50 @@
           const distX = p.x - e.x;
           e.facing = distX >= 0 ? 1 : -1;
 
-          if (d.ai === 'walk' || d.ai === 'walkShoot' || d.ai === 'walkSpread') {
-            // Walk along ground toward player, stopping before pits!
-            const stopDist = d.ai === 'walk' ? 12 : 260;
-            if (Math.abs(distX) > stopDist) {
+          if (e.knockTimer > 0) {
+            e.knockTimer -= dt;
+            e.vy = Math.min(760, e.vy + GRAVITY * dt);
+            e.x += e.vx * dt;
+            e.y += e.vy * dt;
+            e.vx *= Math.pow(0.08, dt);
+            const fy = getFloorYBelow(e.x, e.y, stg, true);
+            if (fy !== null && e.y + d.h * 0.5 >= fy && e.vy >= 0) {
+              e.y = fy - d.h * 0.5;
+              e.vy = 0;
+            }
+          } else if (d.ai === 'walk' || d.ai === 'walkShoot' || d.ai === 'walkSpread') {
+            const stopDist = d.ai === 'walk' ? 14 : 260;
+            if (Math.abs(distX) > stopDist && Math.abs(distX) < 760) {
               const nextX = e.x + e.facing * d.spd * dt;
-              const aheadFloor = getFloorYBelow(nextX + e.facing * 26, e.y, stg);
-              if (aheadFloor !== null && Math.abs(aheadFloor - (e.y + d.h * 0.5)) < 75) {
+              const aheadFloor = getFloorYBelow(nextX + e.facing * 26, e.y - 20, stg, true);
+              if (aheadFloor !== null && Math.abs(aheadFloor - (e.y + d.h * 0.5)) < 85) {
                 e.x = nextX;
               }
             }
-            // Gravity stick to floor
-            e.vy = Math.min(700, e.vy + GRAVITY * dt);
+            e.vy = Math.min(720, e.vy + GRAVITY * dt);
             e.y += e.vy * dt;
-            const fy = getFloorYBelow(e.x, e.y, stg);
+            const fy = getFloorYBelow(e.x, e.y - 16, stg, true);
             if (fy !== null && e.y + d.h * 0.5 >= fy) {
               e.y = fy - d.h * 0.5;
               e.vy = 0;
             }
             if (d.ai !== 'walk') {
               e.fireTimer -= dt;
-              if (e.fireTimer <= 0 && Math.abs(distX) < 560) {
+              if (e.fireTimer <= 0 && Math.abs(distX) < 580 && Math.abs(p.y - e.y) < 360) {
                 e.fireTimer = d.fireCd;
                 if (d.ai === 'walkSpread') {
                   const base = Math.atan2(p.y - e.y, p.x - e.x);
                   [-0.28, 0, 0.28].forEach((off) => fireEProj(e.x, e.y - 10, Math.cos(base + off) * 320, Math.sin(base + off) * 320, 'indigo', 10));
                 } else {
-                  // Tanuki throws arcing flame orb!
                   fireEProj(e.x + e.facing * 24, e.y - 16, e.facing * 280, -320, 'red', 11, 520);
                 }
               }
             }
           } else if (d.ai === 'hop') {
-            // Nekomata leaps rhythmically toward player!
             e.vy = Math.min(760, e.vy + GRAVITY * dt);
             e.x += e.vx * dt;
             e.y += e.vy * dt;
-            const fy = getFloorYBelow(e.x, e.y, stg);
+            const fy = getFloorYBelow(e.x, e.y - 10, stg, true);
             if (fy !== null && e.y + d.h * 0.5 >= fy && e.vy >= 0) {
               e.y = fy - d.h * 0.5;
               e.vy = 0;
@@ -2112,29 +2559,29 @@
               if (e.hopTimer <= 0) {
                 e.hopTimer = 0.55 + Math.random() * 0.35;
                 e.vy = -560;
-                const ahead = getFloorYBelow(e.x + e.facing * 140, e.y - 20, stg);
-                e.vx = ahead !== null ? e.facing * d.spd : -e.facing * 120;
+                const ahead = getFloorYBelow(e.x + e.facing * 130, e.y - 40, stg, true);
+                e.vx = ahead !== null ? e.facing * d.spd : -e.facing * 110;
               }
             }
           } else if (d.ai === 'float' || d.ai === 'floatShoot') {
-            // Chouchin / Rokurokubi drift eerily through the air
-            e.x += (distX >= 0 ? 1 : -1) * d.spd * dt * (d.ai === 'floatShoot' && Math.abs(distX) < 300 ? 0.25 : 1);
+            if (Math.abs(distX) < 760) {
+              e.x += (distX >= 0 ? 1 : -1) * d.spd * dt * (d.ai === 'floatShoot' && Math.abs(distX) < 300 ? 0.25 : 1);
+            }
             e.y = e.baseY + Math.sin(e.t * 3.0) * 52;
             if (d.ai === 'floatShoot') {
               e.fireTimer -= dt;
-              if (e.fireTimer <= 0 && Math.abs(distX) < 580) {
+              if (e.fireTimer <= 0 && Math.abs(distX) < 580 && Math.abs(p.y - e.y) < 380) {
                 e.fireTimer = d.fireCd;
                 const a = Math.atan2(p.y - e.y, p.x - e.x);
                 fireEProj(e.x, e.y - 10, Math.cos(a) * 320, Math.sin(a) * 320, 'red', 10);
               }
             }
           } else if (d.ai === 'dive') {
-            // Tengu: Hover high -> telegraph -> steep diagonal swoop dive!
             e.diveTimer -= dt;
             if (e.diveState === 'hover') {
-              e.y = 185 + Math.sin(e.t * 4) * 28;
+              e.y = e.baseY + Math.sin(e.t * 4) * 28;
               e.x += Math.sign(p.x + 220 - e.x) * 140 * dt;
-              if (e.diveTimer <= 0 && Math.abs(p.x - e.x) < 560) {
+              if (e.diveTimer <= 0 && Math.abs(p.x - e.x) < 560 && Math.abs(p.y - e.y) < 420) {
                 e.diveState = 'telegraph';
                 e.diveTimer = 0.45;
                 e.flash = 0.25;
@@ -2144,18 +2591,18 @@
                 e.diveState = 'dive';
                 e.diveTimer = 0.85;
                 const a = Math.atan2(p.y - e.y, p.x - e.x);
-                e.vx = Math.cos(a) * 540;
-                e.vy = Math.sin(a) * 540;
+                e.vx = Math.cos(a) * 530;
+                e.vy = Math.sin(a) * 530;
               }
             } else if (e.diveState === 'dive') {
               e.x += e.vx * dt;
               e.y += e.vy * dt;
-              if (e.diveTimer <= 0 || e.y > 540) {
+              if (e.diveTimer <= 0 || e.y > e.baseY + 340) {
                 e.diveState = 'recover';
                 e.diveTimer = 0.9;
               }
             } else {
-              e.y += (185 - e.y) * Math.min(1, dt * 3.5);
+              e.y += (e.baseY - e.y) * Math.min(1, dt * 3.5);
               if (e.diveTimer <= 0) {
                 e.diveState = 'hover';
                 e.diveTimer = 1.1;
@@ -2163,16 +2610,15 @@
             }
           }
 
-          // Contact damage
           if (Math.hypot(e.x - p.x, e.y - p.y) < d.w * 0.34 + 22) {
             damagePlayer(false);
           }
         }
-        state.enemies = state.enemies.filter((e) => e.hp > 0 && e.y < H + 150);
+        state.enemies = state.enemies.filter((e) => e.hp > 0 && e.y < stg.pitY + 120);
       }
 
       // =====================================================
-      // 9. FIXED-ARENA BOSSES (Unique Platformer Mechanics!)
+      // 9. FIXED-ARENA BOSSES (Adapted to Vertical World Coordinates!)
       // =====================================================
       function updateBoss(dt, p, stg) {
         const b = state.boss;
@@ -2193,31 +2639,27 @@
         const floorY = stg.solids[stg.solids.length - 1].y;
 
         if (b.stageId === 1) {
-          // STAGE 1 BOSS: OOTAKO (Ground-erupting Tentacles + Low Sweep + Ink Orbs!)
           b.y = b.baseY + Math.sin(b.t * 1.8) * 28;
           b.x = b.baseX + Math.cos(b.t * 1.1) * 32;
           b.aiTimer -= dt * rage;
           if (b.aiTimer <= 0) {
             b.patternIdx = (b.patternIdx + 1) % 3;
             if (b.patternIdx === 0) {
-              // Ground-erupting tentacle pillars under player!
               const targets = [p.x, clamp(p.x - 190, stg.arenaX + 90, stg.arenaX + 860), clamp(p.x + 190, stg.arenaX + 90, stg.arenaX + 860)];
               targets.slice(0, rage > 1 ? 3 : 2).forEach((tx, idx) => {
                 state.hazards.push({
                   kind: 'tentacle', x: tx, floorY, height: 0, maxH: 225,
-                  timer: 0.72 + idx * 0.16, phase: 'warn' // warn -> rise -> hold -> retract
+                  timer: 0.72 + idx * 0.16, phase: 'warn'
                 });
               });
               addFloatText(b.x - 60, b.y - 160, '大触手突き上げ!!', '#ff9866');
               b.aiTimer = 2.4;
             } else if (b.patternIdx === 1) {
-              // Low jumpable ink sweep wave + overhead arc!
               fireEProj(b.x - 130, floorY - 34, -440, 0, 'indigo', 16);
               fireEProj(b.x - 130, floorY - 120, -340, -240, 'red', 12, 460);
               fireEProj(b.x - 130, floorY - 120, -460, -310, 'red', 12, 460);
               b.aiTimer = 1.65;
             } else {
-              // Fan ink barrage
               const base = Math.atan2(p.y - b.y, p.x - (b.x - 100));
               [-0.35, -0.15, 0.05, 0.25].forEach((off) => {
                 fireEProj(b.x - 110, b.y, Math.cos(base + off) * 350, Math.sin(base + off) * 350, 'indigo', 12);
@@ -2226,14 +2668,14 @@
             }
           }
         } else if (b.stageId === 2) {
-          // STAGE 2 BOSS: CRIMSON FIREBIRD (Sky Dive + Raining Fireballs + Flame Fan!)
           b.aiTimer -= dt * rage;
+          const hoverY = stg.arenaY + 225;
           if (b.aiState === 'dive') {
             b.x += b.diveVx * dt;
             b.y += b.diveVy * dt;
             if (b.y > floorY - 82) {
               b.y = floorY - 82;
-              b.diveVy = -140; // skim across ground so player jumps over!
+              b.diveVy = -140;
             }
             if (b.x < stg.arenaX + 120 || b.x > stg.arenaX + W - 120) {
               b.aiState = 'recover';
@@ -2242,19 +2684,18 @@
           } else if (b.aiState === 'recover') {
             const targetX = b.x < stg.arenaX + W * 0.5 ? stg.arenaX + W - 210 : stg.arenaX + 210;
             b.x += (targetX - b.x) * Math.min(1, dt * 3.5);
-            b.y += (220 - b.y) * Math.min(1, dt * 3.5);
+            b.y += (hoverY - b.y) * Math.min(1, dt * 3.5);
             if (b.aiTimer <= 0) {
               b.baseX = targetX;
               b.aiState = 'idle';
               b.aiTimer = 1.2;
             }
           } else {
-            b.y = 220 + Math.sin(b.t * 2.6) * 48;
+            b.y = hoverY + Math.sin(b.t * 2.6) * 48;
             b.x = b.baseX + Math.cos(b.t * 1.4) * 55;
             if (b.aiTimer <= 0) {
               b.patternIdx = (b.patternIdx + 1) % 3;
               if (b.patternIdx === 0) {
-                // Swooping aerial dive!
                 b.aiState = 'dive';
                 const a = Math.atan2(floorY - 60 - b.y, p.x - b.x);
                 b.diveVx = Math.cos(a) * (580 * rage);
@@ -2262,15 +2703,13 @@
                 audio.se('bossWarn');
                 addFloatText(b.x, b.y - 120, '紅蓮急降下!!', '#ffaa44');
               } else if (b.patternIdx === 1) {
-                // Raining fireballs that ignite the mountain floor!
                 const cnt = rage > 1 ? 5 : 4;
                 for (let i = 0; i < cnt; i++) {
                   const fx = stg.arenaX + 160 + i * 240 + (Math.random() - 0.5) * 60;
-                  fireEProj(fx, HUD_H + 20, (Math.random() - 0.5) * 40, 260, 'fireDrop', 14, 240);
+                  fireEProj(fx, stg.arenaY + HUD_H + 20, (Math.random() - 0.5) * 40, 260, 'fireDrop', 14, 240);
                 }
                 b.aiTimer = 2.0;
               } else {
-                // Flame feather fan
                 const base = Math.atan2(p.y - b.y, p.x - b.x);
                 [-0.36, -0.18, 0, 0.18, 0.36].forEach((off) => {
                   fireEProj(b.x, b.y, Math.cos(base + off) * 360, Math.sin(base + off) * 360, 'red', 11);
@@ -2280,35 +2719,31 @@
             }
           }
         } else {
-          // STAGE 3 FINAL BOSS: GASHADOKURO (Giant Bone Hand Slam + Shockwave + Eye Lasers!)
           b.y = b.baseY + Math.sin(b.t * 1.3) * 32;
           b.aiTimer -= dt * rage;
           if (b.aiTimer <= 0) {
             b.patternIdx = (b.patternIdx + 1) % 3;
             if (b.patternIdx === 0) {
-              // Giant Skeletal Palm Slam from above + Ground Shockwaves!
               state.hazards.push({
                 kind: 'boneHand',
                 x: clamp(p.x, stg.arenaX + 120, stg.arenaX + 940),
-                y: 120,
+                y: stg.arenaY + 120,
                 floorY,
-                phase: 'track', // track -> telegraph -> slam -> vulnerable -> lift
+                phase: 'track',
                 timer: 0.75,
                 vulnerable: false
               });
               addFloatText(b.x - 100, b.y - 180, '巨掌叩きつけ!!', '#ff7755');
               b.aiTimer = 2.8;
             } else if (b.patternIdx === 1) {
-              // Twin glowing eye lasers aimed downward!
               const a = Math.atan2(p.y - (b.y - 50), p.x - (b.x - 80));
               [-0.16, 0, 0.16].forEach((off) => {
                 fireEProj(b.x - 95, b.y - 55, Math.cos(a + off) * 410, Math.sin(a + off) * 410, 'gold', 12);
               });
               b.aiTimer = 1.65;
             } else {
-              // Falling cursed bone rain + low shockwave
               for (let i = 0; i < (rage > 1 ? 5 : 4); i++) {
-                fireEProj(stg.arenaX + 140 + i * 210, HUD_H + 10, -40, 290, 'indigo', 12, 180);
+                fireEProj(stg.arenaX + 140 + i * 210, stg.arenaY + HUD_H + 10, -40, 290, 'indigo', 12, 180);
               }
               state.hazards.push({ kind: 'shockwave', x: b.x - 140, y: floorY - 22, vx: -420, life: 2.6 });
               b.aiTimer = 2.0;
@@ -2316,7 +2751,6 @@
           }
         }
 
-        // Boss direct body contact
         if (Math.abs(p.x - b.x) < b.cfg.w * 0.28 && Math.abs(p.y - b.y) < b.cfg.h * 0.30) {
           damagePlayer(false);
         }
@@ -2354,18 +2788,17 @@
               hz.x += (clamp(p.x, stg.arenaX + 110, stg.arenaX + 940) - hz.x) * Math.min(1, dt * 6);
               if (hz.timer <= 0) { hz.phase = 'telegraph'; hz.timer = 0.35; }
             } else if (hz.phase === 'telegraph') {
-              if (hz.timer <= 0) { hz.phase = 'slam'; }
+              if (hz.timer <= 0) hz.phase = 'slam';
             } else if (hz.phase === 'slam') {
               hz.y += 1450 * dt;
               if (hz.y >= hz.floorY - 46) {
                 hz.y = hz.floorY - 46;
                 hz.phase = 'vulnerable';
                 hz.vulnerable = true;
-                hz.timer = 1.25; // Punish window to slash the hand!
+                hz.timer = 1.25;
                 audio.se('slam');
                 state.shake = 14;
                 spawnBurst(hz.x, hz.floorY, '#f4ebd4', 16);
-                // Launch twin ground shockwaves left & right (Jump over them!)
                 state.hazards.push({ kind: 'shockwave', x: hz.x - 40, y: hz.floorY - 22, vx: -430, life: 2.2 });
                 state.hazards.push({ kind: 'shockwave', x: hz.x + 40, y: hz.floorY - 22, vx: 430, life: 2.2 });
               }
@@ -2373,10 +2806,10 @@
               if (hz.timer <= 0) { hz.vulnerable = false; hz.phase = 'lift'; }
             } else if (hz.phase === 'lift') {
               hz.y -= 520 * dt;
-              if (hz.y < -90) hz.dead = true;
+              if (hz.y < stg.arenaY - 100) hz.dead = true;
             }
-            if ((hz.phase === 'slam' || hz.phase === 'vulnerable') && Math.abs(p.x - hz.x) < 58 && Math.abs(p.y - hz.y) < 52) {
-              if (hz.phase === 'slam') damagePlayer(false);
+            if (hz.phase === 'slam' && Math.abs(p.x - hz.x) < 58 && Math.abs(p.y - hz.y) < 52) {
+              damagePlayer(false);
             }
           } else if (hz.kind === 'shockwave') {
             hz.x += hz.vx * dt;
@@ -2393,40 +2826,53 @@
       function updateParticles(dt) {
         for (const sl of state.slashes) sl.life -= dt;
         state.slashes = state.slashes.filter((s) => s.life > 0);
+        for (const sm of state.smokePuffs) {
+          sm.x += sm.vx * dt;
+          sm.y += sm.vy * dt;
+          sm.vx *= Math.pow(0.25, dt);
+          sm.vy *= Math.pow(0.35, dt);
+          sm.r += sm.grow * dt;
+          sm.life -= dt;
+        }
+        state.smokePuffs = state.smokePuffs.filter((s) => s.life > 0);
         for (const pt of state.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; }
         state.particles = state.particles.filter((p) => p.life > 0);
-        for (const ft of state.floatTexts) { ft.y -= 42 * dt; ft.life -= dt; }
+        for (const ft of state.floatTexts) { ft.y -= 44 * dt; ft.life -= dt; }
         state.floatTexts = state.floatTexts.filter((f) => f.life > 0);
       }
 
       // =====================================================
-      // 10. RENDERING (3-Layer Seamless Parallax + Platformer Terrain + Arena Bosses)
+      // 10. RENDERING (2D Parallax + Slopes + Waves + Edo Castle + Katana Trails + Smoke)
       // =====================================================
-      function drawFarLayer(key) {
+      function drawFarLayer(key, stg) {
         const im = IMG[key];
         if (!im || !im.complete || !im.naturalWidth) return;
-        const panSpan = 160;
-        const stg = STAGES[state.stageIdx];
-        const ratio = clamp(state.camX / Math.max(1, stg.arenaX), 0, 1);
-        ctx.drawImage(im, -Math.floor(ratio * panSpan), 0, W + panSpan, H);
+        const panSpanX = 160;
+        const panSpanY = 110;
+        const rx = clamp(state.camX / Math.max(1, stg.arenaX), 0, 1);
+        const ry = clamp(state.camY / Math.max(1, stg.worldH - H), 0, 1);
+        ctx.drawImage(im, -Math.floor(rx * panSpanX), -Math.floor(ry * panSpanY), W + panSpanX, H + panSpanY);
       }
 
-      function drawParallaxLayer(key, speedMult) {
+      function drawParallaxLayer(key, speedX, speedY, stg) {
         const im = IMG[key];
         if (!im || !im.complete || !im.naturalWidth) return;
         const period = W * 2;
-        const offset = ((state.camX * speedMult) % period + period) % period;
+        const offsetX = ((state.camX * speedX) % period + period) % period;
+        const extraH = 190;
+        const ry = clamp(state.camY / Math.max(1, stg.worldH - H), 0, 1);
+        const offsetY = -Math.floor(ry * extraH * speedY);
         for (let k = -1; k <= 2; k++) {
-          const tileX = k * W - offset;
+          const tileX = k * W - offsetX;
           if (tileX > W + 2 || tileX + W < -2) continue;
           const flipped = ((k % 2) + 2) % 2 === 1;
           ctx.save();
           if (flipped) {
-            ctx.translate(Math.round(tileX + W), 0);
+            ctx.translate(Math.round(tileX + W), offsetY);
             ctx.scale(-1, 1);
-            ctx.drawImage(im, 0, 0, W + 1, H);
+            ctx.drawImage(im, 0, 0, W + 1, H + extraH);
           } else {
-            ctx.drawImage(im, Math.round(tileX), 0, W + 1, H);
+            ctx.drawImage(im, Math.round(tileX), offsetY, W + 1, H + extraH);
           }
           ctx.restore();
         }
@@ -2440,91 +2886,120 @@
 
         const stg = STAGES[state.stageIdx];
 
-        // 1. 3-Layer Seamless Ukiyo-e Background
+        // 1. 3-Layer Ukiyo-e Background with Horizontal & Vertical Parallax!
         ctx.fillStyle = '#f4ebd4';
         ctx.fillRect(0, 0, W, H);
-        drawFarLayer(stg.bg[0]);
-        drawParallaxLayer(stg.bg[1], 0.32);
+        drawFarLayer(stg.bg[0], stg);
+        drawParallaxLayer(stg.bg[1], 0.30, 0.55, stg);
         if (state.lightning > 0) {
           ctx.fillStyle = `rgba(255, 250, 224, ${state.lightning * 1.4})`;
           ctx.fillRect(0, 0, W, H);
         }
-        drawParallaxLayer(stg.bg[2], 0.65);
+        drawParallaxLayer(stg.bg[2], 0.62, 0.85, stg);
 
-        // === WORLD SPACE (Camera Translated) ===
+        // === WORLD SPACE (2D Camera Translated!) ===
         ctx.save();
-        ctx.translate(-Math.round(state.camX), 0);
+        ctx.translate(-Math.round(state.camX), -Math.round(state.camY));
 
-        // 2. Solid Terrain Ground & Floating Islands
+        // 2. Stage 3 Castle Backdrop Decor (Halls, Yagura Towers, Curved Roof Ornaments)
+        drawDecor(stg);
+
+        // 3. Terrain (Solids, Mountain Slopes & Stairs, Wave Platforms, Roofs)
         drawTerrain(stg);
-
-        // Boss Arena Gate Marker (Vermilion Torii Pillars)
         drawBossGate(stg);
 
-        // 3. Items
+        // 4. Stage 2 Falling Rock Spawner Warnings & Boulders
+        drawBoulders();
+
+        // 5. Items (Samurai Scroll, Ninja Scroll, Bomb, 1UP)
         for (const it of state.items) {
           const im = IMG['item_' + it.kind];
           const bob = Math.sin(it.t * 6) * 5;
           ctx.save();
           ctx.translate(it.x, it.y + bob);
-          ctx.fillStyle = 'rgba(244, 235, 212, 0.38)';
-          ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
-          if (im && im.complete && im.naturalWidth) ctx.drawImage(im, -26, -26, 52, 52);
+          const aura = it.kind === 'ninja' ? 'rgba(110, 212, 255, 0.38)' : 'rgba(244, 235, 212, 0.42)';
+          ctx.fillStyle = aura;
+          ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+          if (im && im.complete && im.naturalWidth) {
+            const asp = im.naturalWidth / im.naturalHeight;
+            const dh = 54;
+            const dw = dh * asp;
+            ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+          }
+          // Subtle kanji tag under scrolls so player instantly recognizes Ninja vs Samurai scroll!
+          if (it.kind === 'ninja' || it.kind === 'power') {
+            ctx.font = 'bold 13px "Hiragino Mincho ProN", serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0a1420';
+            ctx.fillText(it.kind === 'ninja' ? '忍変化' : '侍巻物', 1, 39);
+            ctx.fillStyle = it.kind === 'ninja' ? '#8ce8ff' : '#ffe27a';
+            ctx.fillText(it.kind === 'ninja' ? '忍変化' : '侍巻物', 0, 38);
+          }
           ctx.restore();
         }
 
-        // 4. Boss & Enemies
+        // 6. Boss & Enemies
         if (state.boss) drawBoss(state.boss);
         for (const e of state.enemies) {
           if (e.active && e.hp > 0) drawEnemy(e);
         }
 
-        // 5. Boss Hazards (Tentacles, Fire, Bone Hand, Shockwaves)
+        // 7. Boss Hazards
         drawHazards();
 
-        // 6. Player & Melee Slashes
+        // 8. Player & White Curved Katana Slash Arcs / Kick Impact
         if (state.player && state.mode !== 'title') drawPlayer(state.player);
-        for (const sl of state.slashes) {
-          const a = sl.life / sl.maxLife;
+        drawSlashes();
+
+        // 9. Transformation Smoke Puffs (ドロン！)
+        for (const sm of state.smokePuffs) {
+          const a = Math.max(0, sm.life / sm.maxLife);
           ctx.save();
-          ctx.translate(sl.x, sl.y);
-          ctx.scale(sl.dir, 1);
-          ctx.globalAlpha = a * 0.9;
-          ctx.strokeStyle = sl.lv === 3 ? '#e6b842' : (sl.lv === 0 ? '#f4ebd4' : '#1b508c');
-          ctx.lineWidth = sl.lv === 3 ? 22 : 14;
-          ctx.lineCap = 'round';
+          ctx.globalAlpha = a * 0.88;
+          ctx.fillStyle = sm.color;
+          ctx.strokeStyle = 'rgba(20, 34, 52, 0.35)';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(0, 0, sl.r * 0.8, -1.15, 1.05);
-          ctx.stroke();
-          ctx.strokeStyle = '#fff9e6';
-          ctx.lineWidth = 5;
+          ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
           ctx.restore();
         }
 
-        // 7. Player Projectiles
+        // 10. Player Projectiles (Ninja Spinning Shuriken & Samurai Iaido Crescent Wave!)
         for (const b of state.pProjectiles) {
           ctx.save();
           ctx.translate(b.x, b.y);
-          const ang = Math.atan2(b.vy, b.vx);
-          ctx.rotate(ang);
-          if (b.kind === 'iaido') {
+          if (b.kind === 'shuriken') {
+            ctx.rotate(b.rot || 0);
+            const sim = IMG.prop_shuriken;
+            if (sim && sim.complete && sim.naturalWidth) {
+              ctx.drawImage(sim, -22, -22, 44, 44);
+            } else {
+              ctx.fillStyle = '#d8e4f0';
+              ctx.strokeStyle = '#121014';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              for (let i = 0; i < 4; i++) {
+                const a = i * Math.PI * 0.5;
+                ctx.lineTo(Math.cos(a) * 18, Math.sin(a) * 18);
+                ctx.lineTo(Math.cos(a + 0.45) * 6, Math.sin(a + 0.45) * 6);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+          } else if (b.kind === 'iaido') {
+            const ang = Math.atan2(b.vy, b.vx);
+            ctx.rotate(ang);
             ctx.shadowColor = b.color; ctx.shadowBlur = 24;
-            ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 0.45; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.arc(-b.r * 0.45, 0, b.r, -1.12, 1.12); ctx.stroke();
-            ctx.strokeStyle = '#fffef2'; ctx.lineWidth = b.r * 0.18;
-            ctx.beginPath(); ctx.arc(-b.r * 0.42, 0, b.r, -1.0, 1.0); ctx.stroke();
-          } else {
-            ctx.shadowColor = b.color; ctx.shadowBlur = 8;
-            ctx.strokeStyle = b.color; ctx.lineWidth = 12; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.arc(-14, 0, b.r, -0.95, 0.95); ctx.stroke();
-            ctx.strokeStyle = '#fff9eb'; ctx.lineWidth = 4.5;
-            ctx.beginPath(); ctx.arc(-12, 0, b.r, -0.82, 0.82); ctx.stroke();
+            ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 0.46; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(-b.r * 0.45, 0, b.r, -1.14, 1.14); ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = b.r * 0.20;
+            ctx.beginPath(); ctx.arc(-b.r * 0.40, 0, b.r, -1.04, 1.04); ctx.stroke();
           }
           ctx.restore();
         }
 
-        // 8. Enemy Projectiles
+        // 11. Enemy Projectiles
         for (const b of state.eProjectiles) {
           ctx.save();
           ctx.translate(b.x, b.y);
@@ -2536,7 +3011,7 @@
           ctx.restore();
         }
 
-        // 9. Particles & Floating Texts
+        // 12. Particles & Floating Texts
         for (const pt of state.particles) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -2556,7 +3031,7 @@
 
         ctx.restore(); // end World Space
 
-        // 10. Screen-space Weather, Bomb FX, Flash, Boss Gauge & Banners
+        // 13. Screen-space Weather, Bomb FX, Flash, Boss Gauge & Banners
         renderWeather(stg.weather);
 
         if (state.bombFx > 0) {
@@ -2592,22 +3067,70 @@
         ctx.restore();
       }
 
+      function drawDecor(stg) {
+        if (!stg.decor || !stg.decor.length) return;
+        for (const d of stg.decor) {
+          if (d.x + d.w < state.camX - 120 || d.x > state.camX + W + 120) continue;
+          ctx.save();
+          if (d.kind === 'hall' || d.kind === 'yagura') {
+            // Edo Castle Interior: Warm dark timber frame + shikkui plaster + shoji/lattice windows!
+            ctx.fillStyle = 'rgba(26, 22, 24, 0.82)';
+            ctx.fillRect(d.x, d.y, d.w, d.h);
+            ctx.fillStyle = 'rgba(232, 222, 198, 0.22)';
+            ctx.fillRect(d.x + 14, d.y + 14, d.w - 28, d.h - 28);
+            // Vertical cedar pillars & horizontal beams
+            ctx.fillStyle = '#3b281c';
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 3;
+            for (let px = d.x; px <= d.x + d.w; px += 128) {
+              ctx.fillRect(px - 8, d.y, 16, d.h);
+              ctx.strokeRect(px - 8, d.y, 16, d.h);
+            }
+            for (let py = d.y; py <= d.y + d.h; py += 125) {
+              ctx.fillRect(d.x, py - 7, d.w, 14);
+              ctx.strokeRect(d.x, py - 7, d.w, 14);
+            }
+            // Glowing storm-lit lattice windows
+            for (let wx = d.x + 34; wx < d.x + d.w - 70; wx += 128) {
+              ctx.fillStyle = 'rgba(165, 192, 215, 0.26)';
+              ctx.fillRect(wx, d.y + 30, 62, 68);
+              ctx.strokeStyle = '#241812';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(wx, d.y + 30, 62, 68);
+              for (let bx = wx + 15; bx < wx + 60; bx += 15) {
+                ctx.beginPath(); ctx.moveTo(bx, d.y + 30); ctx.lineTo(bx, d.y + 98); ctx.stroke();
+              }
+            }
+          } else if (d.kind === 'turret') {
+            const im = IMG.castle_turret;
+            if (im && im.complete && im.naturalWidth) {
+              ctx.drawImage(im, d.x, d.y, d.w, d.h);
+            }
+          } else if (d.kind === 'roof_orn') {
+            const im = IMG.castle_roof;
+            if (im && im.complete && im.naturalWidth) {
+              ctx.drawImage(im, d.x, d.y, d.w, d.h);
+            }
+          }
+          ctx.restore();
+        }
+      }
+
       function drawTerrain(stg) {
         const tile = IMG[stg.tile];
-        // Solid ground segments
+
+        // 1. Solid Ground Segments
         for (const s of stg.solids) {
-          if (s.x + s.w < state.camX - 40 || s.x > state.camX + W + 40) continue;
+          if (s.x + s.w < state.camX - 60 || s.x > state.camX + W + 60) continue;
           ctx.save();
           ctx.beginPath();
           ctx.rect(s.x, s.y, s.w, s.h);
           ctx.clip();
           if (tile && tile.complete && tile.naturalWidth) {
             const tw = 256, th = 128;
-            // Draw top cap row with full tile (includes foam/moss/snow ledge)
             for (let tx = s.x; tx < s.x + s.w; tx += tw) {
               ctx.drawImage(tile, 0, 0, tw, th, tx, s.y, tw, th);
             }
-            // Fill deeper vertical strata using lower rock/earth body (sy=34..128) so top edge never repeats!
             const bodyH = 94;
             for (let ty = s.y + th; ty < s.y + s.h; ty += bodyH) {
               for (let tx = s.x; tx < s.x + s.w; tx += tw) {
@@ -2618,27 +3141,221 @@
             ctx.fillStyle = '#1e2c3e';
             ctx.fillRect(s.x, s.y, s.w, s.h);
           }
+          // Stage 3 Castle Rooftop Arena slate trim
+          if (s.style === 'castle_roof') {
+            ctx.fillStyle = '#2d3b4d';
+            ctx.fillRect(s.x, s.y, s.w, 26);
+            ctx.fillStyle = '#dce6f0';
+            ctx.fillRect(s.x, s.y, s.w, 6);
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 3;
+            for (let kx = s.x; kx < s.x + s.w; kx += 32) {
+              ctx.beginPath(); ctx.moveTo(kx, s.y); ctx.lineTo(kx, s.y + 26); ctx.stroke();
+            }
+          }
           ctx.restore();
-          // Crisp Ukiyo-e ink border
           ctx.strokeStyle = '#121014';
           ctx.lineWidth = 4;
           ctx.strokeRect(s.x, s.y, s.w, s.h);
         }
 
-        // Floating Island Platforms (Wooden piers / Pine ledges / Snowy crag bridges)
-        for (const pl of stg.platforms) {
-          if (pl.x + pl.w < state.camX - 40 || pl.x > state.camX + W + 40) continue;
+        // 2. Walkable Slopes (Red Fuji Mountain Trails & Edo Castle Staircases!)
+        for (const sl of (stg.slopes || [])) {
+          const minX = Math.min(sl.x1, sl.x2);
+          const maxX = Math.max(sl.x1, sl.x2);
+          if (maxX < state.camX - 60 || minX > state.camX + W + 60) continue;
           ctx.save();
-          ctx.fillStyle = stg.platColor;
-          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-          ctx.fillStyle = stg.platTrim;
-          ctx.fillRect(pl.x, pl.y, pl.w, 8);
-          ctx.strokeStyle = '#121014';
-          ctx.lineWidth = 4;
-          ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-          // Wood/rock plank dividers
-          for (let px = pl.x + 36; px < pl.x + pl.w - 10; px += 36) {
-            ctx.beginPath(); ctx.moveTo(px, pl.y + 8); ctx.lineTo(px, pl.y + pl.h); ctx.stroke();
+          if (sl.style === 'stairs') {
+            // Draw stone foundation triangle + wooden stair treads + railing!
+            ctx.fillStyle = '#555c66';
+            ctx.beginPath();
+            ctx.moveTo(sl.x1, sl.y1);
+            ctx.lineTo(sl.x2, sl.y2);
+            ctx.lineTo(sl.x2, Math.max(sl.y1, sl.y2) + sl.thickness);
+            ctx.lineTo(sl.x1, Math.max(sl.y1, sl.y2) + sl.thickness);
+            ctx.closePath();
+            ctx.fill();
+            // Crisp stone masonry lines
+            ctx.save(); ctx.clip();
+            if (tile && tile.complete && tile.naturalWidth) {
+              for (let tx = minX; tx < maxX; tx += 256) {
+                for (let ty = Math.min(sl.y1, sl.y2); ty < Math.max(sl.y1, sl.y2) + sl.thickness; ty += 94) {
+                  ctx.drawImage(tile, 0, 34, 256, 94, tx, ty, 256, 94);
+                }
+              }
+            }
+            ctx.restore();
+
+            // Stepped wooden treads along the slope
+            const steps = 10;
+            const dx = (sl.x2 - sl.x1) / steps;
+            const dy = (sl.y2 - sl.y1) / steps;
+            ctx.fillStyle = '#734a2d';
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 3.5;
+            for (let i = 0; i < steps; i++) {
+              const sx = sl.x1 + dx * i;
+              const sy = sl.y1 + dy * i;
+              ctx.fillRect(sx, sy + dy, dx + 4, 16);
+              ctx.strokeRect(sx, sy + dy, dx + 4, 16);
+            }
+            // Wooden handrail
+            ctx.strokeStyle = '#54331d';
+            ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.moveTo(sl.x1, sl.y1 - 44); ctx.lineTo(sl.x2, sl.y2 - 44); ctx.stroke();
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(sl.x1, sl.y1 - 48); ctx.lineTo(sl.x2, sl.y2 - 48); ctx.stroke();
+            for (let i = 0; i <= 4; i++) {
+              const px = sl.x1 + (sl.x2 - sl.x1) * (i / 4);
+              const py = sl.y1 + (sl.y2 - sl.y1) * (i / 4);
+              ctx.fillStyle = '#54331d';
+              ctx.fillRect(px - 5, py - 48, 10, 48);
+              ctx.strokeRect(px - 5, py - 48, 10, 48);
+            }
+          } else {
+            // Mountain / Coastal rock slope filled with stage tile!
+            ctx.beginPath();
+            ctx.moveTo(sl.x1, sl.y1);
+            ctx.lineTo(sl.x2, sl.y2);
+            ctx.lineTo(sl.x2, Math.max(sl.y1, sl.y2) + sl.thickness);
+            ctx.lineTo(sl.x1, Math.max(sl.y1, sl.y2) + sl.thickness);
+            ctx.closePath();
+            ctx.save();
+            ctx.clip();
+            if (tile && tile.complete && tile.naturalWidth) {
+              for (let tx = minX; tx < maxX; tx += 256) {
+                for (let ty = Math.min(sl.y1, sl.y2) - 20; ty < Math.max(sl.y1, sl.y2) + sl.thickness; ty += 94) {
+                  ctx.drawImage(tile, 0, 34, 256, 94, tx, ty, 256, 94);
+                }
+              }
+            } else {
+              ctx.fillStyle = sl.style === 'mountain' ? '#6b3b29' : '#29486b';
+              ctx.fill();
+            }
+            ctx.restore();
+            // Crisp colored top trail crust (pine moss for Red Fuji, sea foam for Stage 1)
+            ctx.strokeStyle = sl.style === 'mountain' ? '#7ea863' : '#f4ebd4';
+            ctx.lineWidth = 11;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(sl.x1, sl.y1 + 3); ctx.lineTo(sl.x2, sl.y2 + 3); ctx.stroke();
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(sl.x1, sl.y1); ctx.lineTo(sl.x2, sl.y2); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. One-Way Platforms (Animated Hokusai Waves / Pine Ledges / Yagura Floors / Curved Castle Roofs!)
+        for (const pl of stg.platforms) {
+          if (pl.x + pl.w < state.camX - 60 || pl.x > state.camX + W + 60) continue;
+          const py = getPlatformY(pl);
+          ctx.save();
+          if (pl.kind === 'wave') {
+            // Hokusai Surging Wave Platform!
+            ctx.fillStyle = '#1d4d80';
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(pl.x, py, pl.w, pl.h + 10, 12);
+            ctx.fill(); ctx.stroke();
+            // White wave-crest foam claws along top!
+            ctx.fillStyle = '#f7f2e3';
+            ctx.beginPath();
+            ctx.moveTo(pl.x + 4, py + 12);
+            for (let wx = pl.x + 12; wx <= pl.x + pl.w - 8; wx += 26) {
+              const curl = Math.sin(state.time * 5 + wx * 0.08) * 3;
+              ctx.quadraticCurveTo(wx + 6, py - 8 + curl, wx + 22, py + 9);
+            }
+            ctx.lineTo(pl.x + pl.w - 4, py + 14);
+            ctx.lineTo(pl.x + 4, py + 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          } else if (pl.kind === 'roof') {
+            // Curved Dark Kawara Tiled Castle Roof!
+            ctx.fillStyle = '#2d3a4b';
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(pl.x - 12, py + pl.h);
+            ctx.quadraticCurveTo(pl.x + pl.w * 0.5, py - 10, pl.x + pl.w + 12, py + pl.h);
+            ctx.lineTo(pl.x + pl.w + 4, py + pl.h + 12);
+            ctx.lineTo(pl.x - 4, py + pl.h + 12);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Top walkable ridge bar & kawara ribs
+            ctx.fillStyle = '#475a70';
+            ctx.fillRect(pl.x, py, pl.w, 12);
+            ctx.strokeRect(pl.x, py, pl.w, 12);
+            ctx.fillStyle = '#eef4fa';
+            ctx.fillRect(pl.x + 4, py + 2, pl.w - 8, 4);
+            for (let rx = pl.x + 24; rx < pl.x + pl.w - 8; rx += 24) {
+              ctx.beginPath(); ctx.moveTo(rx, py + 12); ctx.lineTo(rx, py + pl.h + 10); ctx.stroke();
+            }
+          } else if (pl.kind === 'yagura') {
+            // Edo Castle Interior Timber Floorboard
+            ctx.fillStyle = '#6b4528';
+            ctx.fillRect(pl.x, py, pl.w, pl.h);
+            ctx.fillStyle = '#a8784c';
+            ctx.fillRect(pl.x, py, pl.w, 7);
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 3.5;
+            ctx.strokeRect(pl.x, py, pl.w, pl.h);
+            for (let px = pl.x + 34; px < pl.x + pl.w - 10; px += 34) {
+              ctx.beginPath(); ctx.moveTo(px, py + 7); ctx.lineTo(px, py + pl.h); ctx.stroke();
+            }
+          } else {
+            // Rock or Pine Ledge
+            ctx.fillStyle = stg.platColor;
+            ctx.fillRect(pl.x, py, pl.w, pl.h);
+            ctx.fillStyle = stg.platTrim;
+            ctx.fillRect(pl.x, py, pl.w, 8);
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(pl.x, py, pl.w, pl.h);
+            for (let px = pl.x + 36; px < pl.x + pl.w - 10; px += 36) {
+              ctx.beginPath(); ctx.moveTo(px, py + 8); ctx.lineTo(px, py + pl.h); ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawBoulders() {
+        // Spawner Warning Indicators
+        for (const sp of state.rockSpawners) {
+          if (sp.warn > 0) {
+            ctx.save();
+            const pulse = 1 + Math.sin(state.time * 28) * 0.14;
+            ctx.translate(sp.x - 10, sp.y - 42);
+            ctx.scale(pulse, pulse);
+            ctx.fillStyle = '#c23023';
+            ctx.strokeStyle = '#f4ebd4';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-38, -20, 76, 36, 6); ctx.fill(); ctx.stroke();
+            ctx.font = 'bold 18px "Hiragino Mincho ProN", serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fff5d0';
+            ctx.fillText('落石!', 0, 5);
+            ctx.restore();
+          }
+        }
+        // Tumbling Boulders
+        const bim = IMG.prop_boulder;
+        for (const rk of state.boulders) {
+          ctx.save();
+          ctx.translate(rk.x, rk.y);
+          ctx.rotate(rk.rot);
+          if (bim && bim.complete && bim.naturalWidth) {
+            ctx.drawImage(bim, -rk.r - 4, -rk.r - 4, (rk.r + 4) * 2, (rk.r + 4) * 2);
+          } else {
+            ctx.fillStyle = '#6e412e';
+            ctx.strokeStyle = '#121014';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(0, 0, rk.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
           ctx.restore();
         }
@@ -2648,7 +3365,6 @@
         const gx = stg.arenaX + 18;
         const fy = stg.solids[stg.solids.length - 1].y;
         ctx.save();
-        // Vermilion Torii gate marking Boss Arena entrance
         ctx.fillStyle = '#b8281c';
         ctx.strokeStyle = '#121014';
         ctx.lineWidth = 4;
@@ -2661,10 +3377,69 @@
         ctx.restore();
       }
 
+      function drawSlashes() {
+        for (const sl of state.slashes) {
+          const prog = 1 - sl.life / sl.maxLife;
+          const alpha = sl.life / sl.maxLife;
+          ctx.save();
+          ctx.translate(sl.x, sl.y);
+          ctx.scale(sl.dir, 1);
+
+          if (sl.kind === 'kick') {
+            // Crisp white martial-arts kick shock crescent & impact burst!
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.strokeStyle = '#f4ebd4';
+            ctx.lineWidth = 10 * alpha + 3;
+            ctx.beginPath();
+            ctx.ellipse(26 + prog * 18, -4, 16 + prog * 28, 34 + prog * 14, 0.15, -1.2, 1.2);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffe27a';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(6, -6); ctx.lineTo(54 + prog * 24, -10);
+            ctx.stroke();
+          } else {
+            // Iconic Samurai Sweeping White Katana Arc (弧を描く白い軌跡!)
+            const sweepUp = sl.kind === 'slash2';
+            const r = sl.r * (0.76 + prog * 0.16);
+            const startA = sweepUp ? 1.15 : -1.28;
+            const endA = sweepUp ? -1.18 : 1.18;
+            const ccw = sweepUp;
+
+            // Outer faint ink/indigo glow edge for contrast against light washi skies
+            ctx.globalAlpha = alpha * 0.55;
+            ctx.strokeStyle = sl.kind === 'iaido' ? '#e6b842' : '#183a63';
+            ctx.lineWidth = sl.kind === 'iaido' ? 28 : 20;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-10, 0, r, startA, endA, ccw);
+            ctx.stroke();
+
+            // Pure bright white curved blade trail (弧を描く白い軌跡)
+            ctx.globalAlpha = alpha * 0.98;
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 14;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (sl.kind === 'iaido' ? 16 : 12) * (0.55 + alpha * 0.45);
+            ctx.beginPath();
+            ctx.arc(-8, 0, r, startA, endA, ccw);
+            ctx.stroke();
+
+            // Inner razor highlight line
+            ctx.strokeStyle = '#fffef2';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(-4, 0, r * 0.92, startA * 0.85, endA * 0.85, ccw);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
       function drawPlayer(p) {
         ctx.save();
         // Ground shadow
-        const fy = getFloorYBelow(p.x, p.y, STAGES[state.stageIdx]);
+        const fy = getFloorYBelow(p.x, p.y, STAGES[state.stageIdx], true);
         if (fy !== null && fy - (p.y + p.h * 0.5) < 260) {
           const dist = Math.max(0, fy - (p.y + p.h * 0.5));
           ctx.fillStyle = `rgba(10, 18, 30, ${0.38 * (1 - dist / 260)})`;
@@ -2676,60 +3451,67 @@
         ctx.translate(p.x, p.y);
         if (p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) ctx.globalAlpha = 0.42;
 
-        // Lv3 Naginata rotating aura ring
-        if (p.weaponLv === 3) {
+        // Charge Ring (Samurai Iaido gold/blue aura or Ninja cyan shuriken aura)
+        if (p.charge > 0.16) {
+          const ready = p.form === 1 ? p.charge >= 1.0 : p.charge >= 0.72;
           ctx.save();
-          ctx.rotate(p.naginataAngle);
-          ctx.strokeStyle = 'rgba(230, 184, 66, 0.65)';
-          ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.arc(0, 0, 72, 0, Math.PI * 1.3); ctx.stroke();
-          ctx.restore();
-        }
-
-        // Charge Iaido Ring
-        if (p.charge > 0.15) {
-          ctx.save();
-          ctx.strokeStyle = p.charge >= 1.0 ? '#ffe066' : '#58b4ff';
-          ctx.lineWidth = p.charge >= 1.0 ? 8 : 5;
+          ctx.strokeStyle = ready ? '#ffe066' : (p.form === 2 ? '#6ed4ff' : '#58b4ff');
+          ctx.lineWidth = ready ? 8 : 5;
           ctx.beginPath();
           ctx.arc(0, 0, 56 + Math.sin(state.time * 24) * 3, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * p.charge);
           ctx.stroke();
           ctx.restore();
         }
 
-        // Choose pose sprite respecting equipment tier + run/jump/attack state!
+        // Choose sprite key based on Form (Unarmed / Samurai / Ninja) + Action Pose!
         let key;
-        if (p.weaponLv === 0) {
-          key = 'player_lv0';
-        } else if (p.weaponLv === 3) {
-          key = 'player_lv3';
-        } else if (p.weaponLv === 2) {
-          key = 'player_lv2';
+        if (p.form === 2) {
+          if (p.attackAnim > 0) key = 'player_ninja_throw';
+          else if (!p.onGround) key = 'player_ninja_jump';
+          else if (Math.abs(p.vx) > 35) key = 'player_ninja_run';
+          else key = 'player_ninja_idle';
+        } else if (p.form === 1) {
+          if (p.attackAnim > 0) {
+            key = p.attackKind === 'kick' ? 'player_kick' : 'player_attack';
+          } else if (!p.onGround) {
+            key = 'player_jump';
+          } else if (Math.abs(p.vx) > 35) {
+            key = 'player_run';
+          } else {
+            key = 'player_lv1';
+          }
         } else {
-          if (p.attackAnim > 0) key = 'player_attack';
-          else if (!p.onGround) key = 'player_jump';
-          else if (Math.abs(p.vx) > 35) key = 'player_run';
-          else key = 'player_lv1';
+          key = 'player_lv0';
         }
 
-        // Slight energetic bob when running + mid-air spin burst on double jump!
         const bobY = (p.onGround && Math.abs(p.vx) > 35) ? -Math.abs(Math.sin(p.runCycle)) * 7 : 0;
         ctx.translate(0, bobY);
+
+        // Ninja Double-Jump Somersault & Cloud Ring!
         if (p.doubleJumpFx > 0) {
-          // Expanding golden ukiyo-e cloud ring under feet on 2nd jump!
           ctx.save();
-          ctx.strokeStyle = `rgba(244, 235, 212, ${p.doubleJumpFx * 3.2})`;
+          ctx.strokeStyle = `rgba(170, 232, 255, ${p.doubleJumpFx * 3.4})`;
           ctx.lineWidth = 6;
           ctx.beginPath();
-          ctx.ellipse(0, 44, 48 + (0.28 - p.doubleJumpFx) * 90, 14, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 42, 46 + (0.28 - p.doubleJumpFx) * 90, 14, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
           ctx.rotate(p.facing * (1 - p.doubleJumpFx / 0.28) * Math.PI * 2);
         }
+
+        // Slight energetic tilt on upward 2nd slash or unarmed kick
+        if (p.attackAnim > 0 && p.attackKind === 'slash2') {
+          ctx.rotate(-p.facing * 0.12);
+        }
+
         ctx.scale(p.facing, 1);
 
+        if (p.transformFx > 0.22) {
+          ctx.filter = 'brightness(2.2)';
+        }
+
         const im = IMG[key];
-        const drawH = p.weaponLv === 3 ? 132 : (p.weaponLv === 0 ? 128 : (p.weaponLv === 2 ? 122 : 114));
+        const drawH = p.form === 0 ? 124 : (p.form === 2 ? 114 : (p.attackKind === 'kick' && p.attackAnim > 0 ? 120 : 116));
         if (im && im.complete && im.naturalWidth) {
           const drawW = drawH * (im.naturalWidth / im.naturalHeight);
           ctx.drawImage(im, -drawW * 0.5, -drawH * 0.52, drawW, drawH);
@@ -2741,7 +3523,6 @@
         ctx.save();
         ctx.translate(e.x, e.y);
         if (e.flash > 0) ctx.filter = 'brightness(2.2)';
-        // Flip sprite if facing right (sprites are drawn facing left by default)
         if (e.facing > 0) ctx.scale(-1, 1);
         const im = IMG[e.def.img];
         if (im && im.complete && im.naturalWidth) {
@@ -2769,14 +3550,12 @@
           ctx.save();
           if (hz.kind === 'tentacle') {
             if (hz.phase === 'warn') {
-              // Pulsing crimson ripple warning on the ground!
               const r = 24 + Math.sin(state.time * 24) * 10;
               ctx.strokeStyle = '#ff3824';
               ctx.lineWidth = 5;
               ctx.beginPath(); ctx.ellipse(hz.x, hz.floorY, r, 10, 0, 0, Math.PI * 2); ctx.stroke();
               ctx.fillStyle = 'rgba(220, 45, 30, 0.38)'; ctx.fill();
             } else if (hz.height > 2) {
-              // Ukiyo-e crimson tentacle pillar erupting from ground!
               const topY = hz.floorY - hz.height;
               ctx.fillStyle = '#c23023';
               ctx.strokeStyle = '#121014';
@@ -2787,7 +3566,6 @@
               ctx.quadraticCurveTo(hz.x + 24, topY + 25, hz.x + 32, hz.floorY);
               ctx.closePath();
               ctx.fill(); ctx.stroke();
-              // Cream suction cups along tentacle
               ctx.fillStyle = '#f4ebd4';
               for (let sy = hz.floorY - 24; sy > topY + 24; sy -= 28) {
                 ctx.beginPath(); ctx.arc(hz.x - 9, sy, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -2805,12 +3583,10 @@
             ctx.ellipse(hz.x, hz.y - 14, hz.w * 0.25, 18 + fl * 0.3, 0, 0, Math.PI * 2);
             ctx.fill();
           } else if (hz.kind === 'boneHand') {
-            // Telegraph shadow beam on floor before slam
             if (hz.phase === 'track' || hz.phase === 'telegraph') {
               ctx.fillStyle = hz.phase === 'telegraph' ? 'rgba(220, 40, 28, 0.45)' : 'rgba(20, 43, 71, 0.28)';
               ctx.fillRect(hz.x - 52, hz.floorY - 12, 104, 14);
             }
-            // Giant Skeletal Palm!
             ctx.translate(hz.x, hz.y);
             ctx.fillStyle = hz.vulnerable ? '#fff2c2' : '#f4ebd4';
             ctx.strokeStyle = '#121014';
@@ -2874,11 +3650,11 @@
         ctx.fillRect(0, H * 0.36, W, 4);
         ctx.fillRect(0, H * 0.36 + 132, W, 4);
         ctx.textAlign = 'center';
-        ctx.font = 'bold 40px "Hiragino Mincho ProN", "Yu Mincho", serif';
+        ctx.font = 'bold 38px "Hiragino Mincho ProN", "Yu Mincho", serif';
         ctx.fillStyle = '#f4ebd4';
         ctx.fillText(main, W * 0.5, H * 0.36 + 64);
         if (sub) {
-          ctx.font = 'bold 19px "Hiragino Mincho ProN", "Yu Mincho", serif';
+          ctx.font = 'bold 18px "Hiragino Mincho ProN", "Yu Mincho", serif';
           ctx.fillStyle = '#ffe18c';
           ctx.fillText(sub, W * 0.5, H * 0.36 + 104);
         }
@@ -2904,6 +3680,9 @@
         }
         ctx.restore();
       }
+
+      // Debug / Test Hook (for automated stage & feature verification)
+      window.__FUGAKU__ = { state, STAGES, loadStage, triggerTransform, damagePlayer, performPrimaryAttack, releaseChargedAttack };
 
       // =====================================================
       // 11. BOOTSTRAP & 60FPS RAF LOOP
